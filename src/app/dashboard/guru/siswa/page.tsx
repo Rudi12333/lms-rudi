@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 
@@ -45,8 +45,8 @@ export default async function GuruSiswaPage() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Siswa Saya</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Siswa Saya</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Siswa pada kelas yang Anda ajar, beserta progres tugas dan rata-rata nilai.
       </p>
 
@@ -67,7 +67,7 @@ export default async function GuruSiswaPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                      <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                         <th className="py-2 pr-3">Nama</th>
                         <th className="py-2 pr-3">Email</th>
                         <th className="py-2 pr-3">Tugas Terkumpul</th>
@@ -75,7 +75,7 @@ export default async function GuruSiswaPage() {
                         <th className="py-2">Rata-rata Nilai Akhir</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-white/10">
                       {kelas.anggota.map(({ siswa }) => {
                         const kumpul = pengumpulan.filter(
                           (p) => p.siswaId === siswa.id && p.tugas.kelasId === kelas.id,
@@ -88,8 +88,8 @@ export default async function GuruSiswaPage() {
                         );
                         return (
                           <tr key={siswa.id}>
-                            <td className="py-2 pr-3 font-medium text-slate-800">{siswa.name}</td>
-                            <td className="py-2 pr-3 text-slate-600">{siswa.email}</td>
+                            <td className="py-2 pr-3 font-medium text-white">{siswa.name}</td>
+                            <td className="py-2 pr-3 text-teal-200">{siswa.email}</td>
                             <td className="py-2 pr-3">
                               <Badge
                                 tone={
@@ -103,12 +103,12 @@ export default async function GuruSiswaPage() {
                                 {kumpul.length}/{totalTugasKelas}
                               </Badge>
                             </td>
-                            <td className="py-2 pr-3 text-slate-600">
+                            <td className="py-2 pr-3 text-teal-200">
                               {rataTugas === null ? "-" : rataTugas.toFixed(1)}
                             </td>
                             <td className="py-2">
                               {rataAkhir === null ? (
-                                <span className="text-slate-400">-</span>
+                                <span className="text-teal-300/70">-</span>
                               ) : (
                                 <Badge
                                   tone={rataAkhir >= 80 ? "green" : rataAkhir >= 70 ? "amber" : "red"}

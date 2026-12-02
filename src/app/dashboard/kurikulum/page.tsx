@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard, Badge, EmptyState } from "@/components/ui";
 
@@ -24,8 +24,8 @@ export default async function KurikulumDashboard() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Dashboard Kurikulum</h1>
-      <p className="-mt-3 text-sm text-slate-500">Selamat datang, {session.name}.</p>
+      <h1 className="text-xl font-bold text-white">Dashboard Kurikulum</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">Selamat datang, {session.name}.</p>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Mata Pelajaran" value={totalMapel} tone="blue" />
@@ -35,9 +35,9 @@ export default async function KurikulumDashboard() {
       </div>
 
       {mapelTanpaGuru > 0 ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4">
-          <p className="text-sm font-semibold text-amber-800">Perhatian</p>
-          <p className="mt-1 text-sm text-amber-700">
+        <div className="rounded-xl border border-sand-200 bg-sand-500/10 px-5 py-4">
+          <p className="text-sm font-semibold text-sand-200">Perhatian</p>
+          <p className="mt-1 text-sm text-sand-300">
             Terdapat {mapelTanpaGuru} mata pelajaran yang belum ditugaskan ke guru. Silakan
             lengkapi melalui menu Mata Pelajaran.
           </p>
@@ -51,7 +51,7 @@ export default async function KurikulumDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                   <th className="py-2 pr-3">Kelas</th>
                   <th className="py-2 pr-3">Tingkat</th>
                   <th className="py-2 pr-3">Wali Kelas</th>
@@ -60,15 +60,15 @@ export default async function KurikulumDashboard() {
                   <th className="py-2">Sesi Jadwal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/10">
                 {perKelas.map((k) => (
                   <tr key={k.id}>
-                    <td className="py-2 pr-3 font-medium text-slate-800">{k.name}</td>
-                    <td className="py-2 pr-3 text-slate-600">{k.tingkat}</td>
-                    <td className="py-2 pr-3 text-slate-600">{k.waliKelas?.name ?? "-"}</td>
-                    <td className="py-2 pr-3 text-slate-600">{k.mapel.length}</td>
-                    <td className="py-2 pr-3 text-slate-600">{k._count.anggota}</td>
-                    <td className="py-2 text-slate-600">{k._count.jadwal}</td>
+                    <td className="py-2 pr-3 font-medium text-white">{k.name}</td>
+                    <td className="py-2 pr-3 text-teal-200">{k.tingkat}</td>
+                    <td className="py-2 pr-3 text-teal-200">{k.waliKelas?.name ?? "-"}</td>
+                    <td className="py-2 pr-3 text-teal-200">{k.mapel.length}</td>
+                    <td className="py-2 pr-3 text-teal-200">{k._count.anggota}</td>
+                    <td className="py-2 text-teal-200">{k._count.jadwal}</td>
                   </tr>
                 ))}
               </tbody>

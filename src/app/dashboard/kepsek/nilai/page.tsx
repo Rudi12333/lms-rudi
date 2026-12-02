@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard } from "@/components/ui";
 import { RekapNilaiTable } from "@/components/views";
@@ -15,8 +15,8 @@ export default async function KepsekNilaiPage() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Rekap Nilai</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Rekap Nilai</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Capaian akademik seluruh siswa pada tahun ajaran berjalan.
       </p>
 

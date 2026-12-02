@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
@@ -26,8 +26,8 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Mata Pelajaran</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Mata Pelajaran</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Alokasi mapel per kelas dan penugasan guru pengampu.
       </p>
 
@@ -41,8 +41,8 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
           <EmptyState message="Buat kelas terlebih dahulu." />
         ) : (
           <form action={createMapel} className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Kode Mapel" name="kode" placeholder="Contoh: MTK-XIPA1" />
-            <FormField label="Nama Mata Pelajaran" name="nama" placeholder="Contoh: Matematika" />
+            <FormField label="Kode Mapel" name="kode" placeholder="Contoh: DDP-XPPLG1" />
+            <FormField label="Nama Mata Pelajaran" name="nama" placeholder="Contoh: Dasar-Dasar Pemrograman" />
             <FormSelect
               label="Kelas"
               name="kelasId"
@@ -64,11 +64,11 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
             {mapel.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 p-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-800">
-                    {m.nama} <span className="font-mono text-xs text-slate-400">({m.kode})</span>
+                  <p className="truncate text-sm font-semibold text-white">
+                    {m.nama} <span className="font-mono text-xs text-teal-300/70">({m.kode})</span>
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <Badge tone="blue">{m.kelas.name}</Badge>
@@ -83,7 +83,7 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
                   <div>
                     <label
                       htmlFor={`guru-${m.id}`}
-                      className="mb-1 block text-xs font-medium text-slate-600"
+                      className="mb-1 block text-xs font-medium text-teal-200"
                     >
                       Guru Pengampu
                     </label>
@@ -91,7 +91,7 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
                       id={`guru-${m.id}`}
                       name="guruId"
                       defaultValue={m.guruId ?? ""}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"
+                      className="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs outline-none focus:border-brand-light"
                     >
                       {guruOptions.map((o) => (
                         <option key={o.value || "kosong"} value={o.value}>
@@ -102,7 +102,7 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
                   </div>
                   <button
                     type="submit"
-                    className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                    className="rounded-lg bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
                   >
                     Simpan
                   </button>

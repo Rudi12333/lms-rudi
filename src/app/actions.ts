@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireSession } from "@/lib/auth";
 import { predikat, ROLES, HARI } from "@/lib/constants";
 
 /* ------------------------------------------------------------------ */
@@ -129,6 +129,7 @@ export async function deleteUser(formData: FormData) {
 const kelasSchema = z.object({
   name: z.string().min(2, "Nama kelas minimal 2 karakter"),
   tingkat: z.string().min(1, "Tingkat wajib diisi"),
+  jurusan: z.string().optional(),
   tahunAjaran: z.string().min(4, "Tahun ajaran tidak valid"),
   waliKelasId: z.string().optional(),
 });
@@ -139,6 +140,7 @@ export async function createKelas(formData: FormData) {
   const parsed = kelasSchema.safeParse({
     name: str(formData, "name"),
     tingkat: str(formData, "tingkat"),
+    jurusan: str(formData, "jurusan").toUpperCase() || undefined,
     tahunAjaran: str(formData, "tahunAjaran"),
     waliKelasId: str(formData, "waliKelasId") || undefined,
   });
@@ -753,4 +755,49 @@ export async function deletePengumpulan(formData: FormData) {
   revalidatePath("/dashboard/guru/tugas");
   revAll();
   redirect("/dashboard/siswa/tugas?sukses=Pengumpulan+ditarik");
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  PROFIL                                                             */
+/* ------------------------------------------------------------------ */
+
+const passwordSchema = z
+  .object({
+    current: z.string().min(1, "Password saat ini wajib diisi"),
+    next: z.string().min(6, "Password baru minimal 6 karakter"),
+    confirm: z.string().min(1, "Konfirmasi password wajib diisi"),
+  })
+  .refine((d) => d.next === d.confirm, {
+    message: "Konfirmasi password tidak cocok",
+    path: ["confirm"],
+  });
+
+export async function changePassword(formData: FormData) {
+  const session = await requireSession();
+  const target = "/dashboard/profil";
+
+  const parsed = passwordSchema.safeParse({
+    current: str(formData, "current"),
+    next: str(formData, "next"),
+    confirm: str(formData, "confirm"),
+  });
+  if (!parsed.success) {
+    redirect(`${target}?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`);
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
+  if (!user) redirect("/login");
+
+  const ok = await bcrypt.compare(parsed.data.current, user.password);
+  if (!ok) {
+    redirect(`${target}?error=${encodeURIComponent("Password saat ini salah")}`);
+  }
+
+  await prisma.user.update({
+    where: { id: session.userId },
+    data: { password: await bcrypt.hash(parsed.data.next, 10) },
+  });
+
+  redirect(`${target}?sukses=${encodeURIComponent("Password berhasil diperbarui")}`);
 }

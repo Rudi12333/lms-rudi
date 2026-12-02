@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard, Badge, EmptyState } from "@/components/ui";
 
@@ -31,8 +31,8 @@ export default async function SiswaNilaiPage() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Nilai Saya</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Nilai Saya</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Nilai akhir per mata pelajaran dan ringkasan nilai tugas.
       </p>
 
@@ -65,7 +65,7 @@ export default async function SiswaNilaiPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                    <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                       <th className="py-2 pr-3">Mata Pelajaran</th>
                       <th className="py-2 pr-3">Kelas</th>
                       <th className="py-2 pr-3">Nilai</th>
@@ -73,12 +73,12 @@ export default async function SiswaNilaiPage() {
                       <th className="py-2">Catatan Guru</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/10">
                     {list.map((n) => (
                       <tr key={n.id}>
-                        <td className="py-2 pr-3 font-medium text-slate-800">{n.mapel}</td>
-                        <td className="py-2 pr-3 text-slate-600">{n.kelas}</td>
-                        <td className="py-2 pr-3 text-slate-800">{n.nilaiAkhir}</td>
+                        <td className="py-2 pr-3 font-medium text-white">{n.mapel}</td>
+                        <td className="py-2 pr-3 text-teal-200">{n.kelas}</td>
+                        <td className="py-2 pr-3 text-white">{n.nilaiAkhir}</td>
                         <td className="py-2 pr-3">
                           <Badge
                             tone={n.nilaiAkhir >= 80 ? "green" : n.nilaiAkhir >= 70 ? "amber" : "red"}
@@ -86,7 +86,7 @@ export default async function SiswaNilaiPage() {
                             {n.predikat}
                           </Badge>
                         </td>
-                        <td className="py-2 text-slate-600">{n.catatan ?? "-"}</td>
+                        <td className="py-2 text-teal-200">{n.catatan ?? "-"}</td>
                       </tr>
                     ))}
                   </tbody>

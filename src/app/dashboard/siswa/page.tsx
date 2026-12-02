@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard, Badge, EmptyState } from "@/components/ui";
@@ -53,8 +53,8 @@ export default async function SiswaDashboard() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Dashboard Siswa</h1>
-      <p className="-mt-3 text-sm text-slate-500">Selamat datang, {session.name}.</p>
+      <h1 className="text-xl font-bold text-white">Dashboard Siswa</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">Selamat datang, {session.name}.</p>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Kelas" value={kelas.length} tone="blue" />
@@ -74,9 +74,9 @@ export default async function SiswaDashboard() {
           ) : (
             <ul className="space-y-3">
               {kelas.map(({ kelas: k }) => (
-                <li key={k.id} className="rounded-lg border border-slate-200 p-3">
+                <li key={k.id} className="rounded-lg border border-white/10 p-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-slate-800">{k.name}</p>
+                    <p className="text-sm font-semibold text-white">{k.name}</p>
                     <Badge tone="blue">TA {k.tahunAjaran}</Badge>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -101,19 +101,19 @@ export default async function SiswaDashboard() {
               {jadwal.map((j) => (
                 <li
                   key={j.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-white/10 px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{j.mapel}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="truncate text-sm font-medium text-white">{j.mapel}</p>
+                    <p className="text-xs text-teal-300/80">
                       {j.kelas.name} • {j.ruangan ?? "-"}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-xs font-medium text-slate-700">
+                    <p className="text-xs font-medium text-teal-100">
                       {j.jamMulai}-{j.jamSelesai}
                     </p>
-                    <p className="text-[11px] text-slate-400">{j.hari}</p>
+                    <p className="text-[11px] text-teal-300/70">{j.hari}</p>
                   </div>
                 </li>
               ))}
@@ -131,11 +131,11 @@ export default async function SiswaDashboard() {
               {tugasBelum.map((t) => (
                 <li
                   key={t.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{t.judul}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="truncate text-sm font-medium text-white">{t.judul}</p>
+                    <p className="text-xs text-teal-300/80">
                       {t.mapel.nama} • {formatDate(t.deadline)}
                     </p>
                   </div>
@@ -148,7 +148,7 @@ export default async function SiswaDashboard() {
           )}
           <Link
             href="/dashboard/siswa/tugas"
-            className="mt-3 inline-block text-sm font-medium text-blue-600 hover:underline"
+            className="mt-3 inline-block text-sm font-medium text-brand-light hover:underline"
           >
             Lihat semua tugas →
           </Link>
@@ -160,9 +160,9 @@ export default async function SiswaDashboard() {
           ) : (
             <ul className="space-y-2">
               {pengumpulan.map((p) => (
-                <li key={p.id} className="rounded-lg border border-slate-200 px-3 py-2">
+                <li key={p.id} className="rounded-lg border border-white/10 px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-medium text-slate-800">
+                    <p className="truncate text-sm font-medium text-white">
                       {p.tugas.judul}
                     </p>
                     {p.nilaiTugas !== null ? (
@@ -171,7 +171,7 @@ export default async function SiswaDashboard() {
                       <Badge tone="amber">Menunggu nilai</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-teal-300/80">
                     {p.tugas.mapel.nama} • dikumpulkan {formatDate(p.createdAt)}
                   </p>
                 </li>
@@ -188,7 +188,7 @@ export default async function SiswaDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                   <th className="py-2 pr-3">Mata Pelajaran</th>
                   <th className="py-2 pr-3">Kelas</th>
                   <th className="py-2 pr-3">Semester</th>
@@ -196,13 +196,13 @@ export default async function SiswaDashboard() {
                   <th className="py-2">Predikat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/10">
                 {nilai.map((n) => (
                   <tr key={n.id}>
-                    <td className="py-2 pr-3 font-medium text-slate-800">{n.mapel}</td>
-                    <td className="py-2 pr-3 text-slate-600">{n.kelas}</td>
-                    <td className="py-2 pr-3 text-slate-600">{n.semester}</td>
-                    <td className="py-2 pr-3 text-slate-800">{n.nilaiAkhir}</td>
+                    <td className="py-2 pr-3 font-medium text-white">{n.mapel}</td>
+                    <td className="py-2 pr-3 text-teal-200">{n.kelas}</td>
+                    <td className="py-2 pr-3 text-teal-200">{n.semester}</td>
+                    <td className="py-2 pr-3 text-white">{n.nilaiAkhir}</td>
                     <td className="py-2">
                       <Badge tone={n.nilaiAkhir >= 80 ? "green" : "amber"}>{n.predikat}</Badge>
                     </td>

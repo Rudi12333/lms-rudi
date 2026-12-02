@@ -5,10 +5,17 @@ import { ROLE_HOME, isRole } from "@/lib/constants";
 
 const PUBLIK = ["/login", "/api/auth"];
 
+// Landing page "/" juga boleh diakses tanpa sesi. Karena prefix "/" akan cocok
+// dengan semua path, path ini dibandingkan persis, bukan dengan startsWith.
+const PUBLIK_PERSIS = new Set(["/"]);
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (PUBLIK.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  if (
+    PUBLIK.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    PUBLIK_PERSIS.has(pathname)
+  ) {
     return NextResponse.next();
   }
 

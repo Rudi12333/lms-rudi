@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+﻿import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { HARI } from "@/lib/constants";
@@ -41,18 +41,18 @@ export async function JadwalTable({
     <div className="space-y-5">
       {grouped.map((g) => (
         <div key={g.hari}>
-          <h3 className="mb-2 text-sm font-semibold text-slate-700">{g.hari}</h3>
+          <h3 className="mb-2 text-sm font-semibold text-teal-100">{g.hari}</h3>
           <ul className="space-y-2">
             {g.items.map((j) => (
               <li
                 key={j.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2.5"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">
+                  <p className="truncate text-sm font-medium text-white">
                     {j.mapel} — {j.kelas.name}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-teal-300/80">
                     {j.guru.name} • {j.ruangan ?? "Tanpa ruangan"}
                   </p>
                 </div>
@@ -91,12 +91,12 @@ export async function PengumumanList({
   return (
     <ul className="space-y-3">
       {list.map((p) => (
-        <li key={p.id} className="rounded-lg border border-slate-200 p-4">
+        <li key={p.id} className="rounded-lg border border-white/10 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-800">{p.judul}</p>
-              <p className="mt-1 text-sm whitespace-pre-line text-slate-600">{p.isi}</p>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="text-sm font-semibold text-white">{p.judul}</p>
+              <p className="mt-1 text-sm whitespace-pre-line text-teal-200">{p.isi}</p>
+              <p className="mt-2 text-xs text-teal-300/70">
                 {p.author.name} •{" "}
                 {p.createdAt.toLocaleDateString("id-ID", {
                   day: "numeric",
@@ -114,7 +114,7 @@ export async function PengumumanList({
                   <input type="hidden" name="id" value={p.id} />
                   <button
                     type="submit"
-                    className="rounded-md border border-rose-300 px-2 py-0.5 text-xs text-rose-600 hover:bg-rose-50"
+                    className="rounded-md border border-coral-500/40 px-2 py-0.5 text-xs text-coral-300 hover:bg-coral-500/10"
                   >
                     Hapus
                   </button>
@@ -145,28 +145,28 @@ export async function SiswaTable({ limited }: { limited?: boolean }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+          <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
             <th className="py-2 pr-3">Nama</th>
             <th className="py-2 pr-3">Email</th>
             <th className="py-2 pr-3">Kelas</th>
             <th className="py-2">Rata-rata</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-white/10">
           {siswa.map((s) => {
             const avg = s.nilaiDirimo.length
               ? s.nilaiDirimo.reduce((t, n) => t + n.nilaiAkhir, 0) / s.nilaiDirimo.length
               : null;
             return (
               <tr key={s.id}>
-                <td className="py-2 pr-3 font-medium text-slate-800">{s.name}</td>
-                <td className="py-2 pr-3 text-slate-600">{s.email}</td>
-                <td className="py-2 pr-3 text-slate-600">
+                <td className="py-2 pr-3 font-medium text-white">{s.name}</td>
+                <td className="py-2 pr-3 text-teal-200">{s.email}</td>
+                <td className="py-2 pr-3 text-teal-200">
                   {s.keanggotaanKelas.map((a) => a.kelas.name).join(", ") || "-"}
                 </td>
                 <td className="py-2">
                   {avg === null ? (
-                    <span className="text-slate-400">-</span>
+                    <span className="text-teal-300/70">-</span>
                   ) : (
                     <Badge tone={avg >= 80 ? "green" : avg >= 70 ? "amber" : "red"}>
                       {avg.toFixed(1)}
@@ -194,7 +194,7 @@ export async function RekapNilaiTable() {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+          <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
             <th className="py-2 pr-3">Siswa</th>
             <th className="py-2 pr-3">Kelas</th>
             <th className="py-2 pr-3">Mapel</th>
@@ -203,14 +203,14 @@ export async function RekapNilaiTable() {
             <th className="py-2">Predikat</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-white/10">
           {nilai.map((n) => (
             <tr key={n.id}>
-              <td className="py-2 pr-3 font-medium text-slate-800">{n.siswa.name}</td>
-              <td className="py-2 pr-3 text-slate-600">{n.kelas}</td>
-              <td className="py-2 pr-3 text-slate-600">{n.mapel}</td>
-              <td className="py-2 pr-3 text-slate-600">{n.semester}</td>
-              <td className="py-2 pr-3 text-slate-800">{n.nilaiAkhir}</td>
+              <td className="py-2 pr-3 font-medium text-white">{n.siswa.name}</td>
+              <td className="py-2 pr-3 text-teal-200">{n.kelas}</td>
+              <td className="py-2 pr-3 text-teal-200">{n.mapel}</td>
+              <td className="py-2 pr-3 text-teal-200">{n.semester}</td>
+              <td className="py-2 pr-3 text-white">{n.nilaiAkhir}</td>
               <td className="py-2">
                 <Badge tone={n.nilaiAkhir >= 80 ? "green" : n.nilaiAkhir >= 70 ? "amber" : "red"}>
                   {n.predikat}

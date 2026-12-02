@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard, Badge, EmptyState } from "@/components/ui";
 import { ROLE_LABEL } from "@/lib/constants";
@@ -19,8 +19,8 @@ export default async function AdminDashboard() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Dashboard Admin</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Dashboard Admin</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Selamat datang, {session.name}. Ringkasan sistem LMS sekolah.
       </p>
 
@@ -37,12 +37,12 @@ export default async function AdminDashboard() {
         {users.length === 0 ? (
           <EmptyState message="Belum ada pengguna." />
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-white/10">
             {users.map((u) => (
               <li key={u.id} className="flex items-center justify-between py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">{u.name}</p>
-                  <p className="truncate text-xs text-slate-500">{u.email}</p>
+                  <p className="truncate text-sm font-medium text-white">{u.name}</p>
+                  <p className="truncate text-xs text-teal-300/80">{u.email}</p>
                 </div>
                 <Badge
                   tone={

@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, StatCard, Badge, EmptyState } from "@/components/ui";
 
@@ -27,8 +27,8 @@ export default async function KepsekDashboard() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Dashboard Kepala Sekolah</h1>
-      <p className="-mt-3 text-sm text-slate-500">Selamat datang, {session.name}.</p>
+      <h1 className="text-xl font-bold text-white">Dashboard Kepala Sekolah</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">Selamat datang, {session.name}.</p>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total Siswa" value={totalSiswa} tone="blue" />
@@ -45,12 +45,12 @@ export default async function KepsekDashboard() {
         {nilaiTerendah.length === 0 ? (
           <EmptyState message="Belum ada data nilai." />
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-white/10">
             {nilaiTerendah.map((n) => (
               <li key={n.id} className="flex items-center justify-between py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">{n.siswa.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="truncate text-sm font-medium text-white">{n.siswa.name}</p>
+                  <p className="text-xs text-teal-300/80">
                     {n.mapel} • {n.kelas}
                   </p>
                 </div>
@@ -67,11 +67,11 @@ export default async function KepsekDashboard() {
         ) : (
           <ul className="space-y-3">
             {pengumuman.map((p) => (
-              <li key={p.id} className="rounded-lg border border-slate-200 p-3">
-                <p className="text-sm font-semibold text-slate-800">{p.judul}</p>
-                <p className="mt-1 text-sm text-slate-600">{p.isi}</p>
-                <p className="mt-1.5 text-xs text-slate-400">
-                  {p.author.name} •{" "}
+              <li key={p.id} className="rounded-lg border border-white/10 p-3">
+                <p className="text-sm font-semibold text-white">{p.judul}</p>
+                <p className="mt-1 text-sm text-teal-200">{p.isi}</p>
+                <p className="mt-1.5 text-xs text-teal-300/70">
+                  {p.author.name} â€¢{" "}
                   {p.createdAt.toLocaleDateString("id-ID", {
                     day: "numeric",
                     month: "long",

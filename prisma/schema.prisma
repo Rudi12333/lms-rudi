@@ -8,7 +8,55 @@ datasource db {
 }
 
 // SQLite tidak mendukung enum, jadi role disimpan sebagai String
-// dengan nilai: ADMIN | GURU | SISWA | KEPSEK | KURIKULUM
+// dengan nilai: OKUS | ADMIN | GURU | SISWA | KEPSEK | KURIKULUM
+
+/// Paket subscription platform (mis. Free, Basic, Pro, Enterprise).
+model Paket {
+  id          String   @id @default(cuid())
+  nama        String   @unique
+  harga       Float    @default(0) // harga bulanan dalam Rupiah
+  maxSekolah  Int      @default(1)
+  maxUser     Int      @default(100)
+  fitur       String   @default("") // deskripsi fitur, dipisah koma
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  sekolah Sekolah[]
+}
+
+/// Sekolah pelanggan platform LMS.
+model Sekolah {
+  id        String   @id @default(cuid())
+  nama      String   @unique
+  npsn      String?
+  alamat    String?
+  email     String?
+  phone     String?
+  isActive  Boolean  @default(true)
+  paketId   String?
+  createdAt DateTime @default(now())
+
+  paket Paket? @relation(fields: [paketId], references: [id], onDelete: SetNull)
+}
+
+/// Catatan aktivitas penting yang terjadi di platform (audit log).
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String // nama pelaku
+  actorRole String // role pelaku, mis. OKUS / ADMIN
+  aksi      String // mis. "create_user"
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Pengaturan global platform (key-value).
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
 
 model User {
   id        String   @id @default(cuid())
@@ -30,18 +78,21 @@ model User {
   jadwalMengajar   Jadwal[]
   pengumuman       Pengumuman[]
   keanggotaanKelas KelasSiswa[]
+  mengajarDiKelas  KelasGuru[]
 }
 
 model Kelas {
   id          String   @id @default(cuid())
   name        String   @unique
   tingkat     String
+  jurusan     String?
   tahunAjaran String
   waliKelasId String?
   createdAt   DateTime @default(now())
 
   waliKelas User?        @relation("WaliKelas", fields: [waliKelasId], references: [id], onDelete: SetNull)
   anggota   KelasSiswa[]
+  pengampu  KelasGuru[]
   mapel     Mapel[]
   jadwal    Jadwal[]
   tugas     Tugas[]
@@ -56,6 +107,20 @@ model KelasSiswa {
   siswa User  @relation(fields: [siswaId], references: [id], onDelete: Cascade)
 
   @@unique([kelasId, siswaId])
+}
+
+/// Guru pengampu yang mengajar di sebuah kelas.
+/// Dipakai admin untuk mengatur siapa saja guru yang mengajar di tiap kelas.
+model KelasGuru {
+  id      String @id @default(cuid())
+  kelasId String
+  guruId  String
+
+  kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru  User  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+
+  @@unique([kelasId, guruId])
+  @@index([guruId])
 }
 
 model Mapel {

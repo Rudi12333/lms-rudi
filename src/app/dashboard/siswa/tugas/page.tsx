@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+﻿import type { Prisma } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
@@ -7,14 +7,15 @@ import { submitTugas, deletePengumpulan } from "@/app/actions";
 import { pick, type SearchParams } from "@/lib/params";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20";
 
 type TugasItem = Prisma.TugasGetPayload<{
   include: { mapel: true; kelas: true; pengumpulan: true };
 }>;
 
-function fmt(d: Date) {
-  return d.toLocaleString("id-ID", {
+function fmt(d: Date | null | undefined) {
+  if (!d) return "-";
+  return new Date(d).toLocaleString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -30,11 +31,11 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
   const sisaHari = Math.ceil((t.deadline.getTime() - now.getTime()) / 86_400_000);
 
   return (
-    <div className="rounded-lg border border-slate-200 p-4">
+    <div className="rounded-lg border border-white/10 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-800">{t.judul}</p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="text-sm font-semibold text-white">{t.judul}</p>
+          <p className="mt-0.5 text-xs text-teal-300/80">
             {t.mapel.nama} • {t.kelas.name} • Deadline {fmt(t.deadline)}
           </p>
         </div>
@@ -62,10 +63,10 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
         </div>
       </div>
 
-      <p className="mt-2 text-sm whitespace-pre-line text-slate-600">{t.deskripsi}</p>
+      <p className="mt-2 text-sm whitespace-pre-line text-teal-200">{t.deskripsi}</p>
 
       {p ? (
-        <div className="mt-3 space-y-1 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        <div className="mt-3 space-y-1 rounded-lg bg-white/5 px-3 py-2 text-xs text-teal-200">
           <p>Dikumpulkan {fmt(p.submittedAt)}</p>
           {p.fileUrl ? (
             <p className="truncate">
@@ -74,7 +75,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
                 href={p.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-brand-light hover:underline"
               >
                 {p.fileUrl}
               </a>
@@ -82,7 +83,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
           ) : null}
           {p.catatan ? <p>Catatan Anda: {p.catatan}</p> : null}
           {p.feedback ? (
-            <p className="font-medium text-slate-800">Komentar guru: {p.feedback}</p>
+            <p className="font-medium text-white">Komentar guru: {p.feedback}</p>
           ) : null}
         </div>
       ) : null}
@@ -92,7 +93,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
         <div>
           <label
             htmlFor={`link-${t.id}`}
-            className="mb-1 block text-xs font-medium text-slate-700"
+            className="mb-1 block text-xs font-medium text-teal-100"
           >
             Tautan pekerjaan (Google Drive, dll.)
           </label>
@@ -108,7 +109,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
         <div>
           <label
             htmlFor={`catatan-${t.id}`}
-            className="mb-1 block text-xs font-medium text-slate-700"
+            className="mb-1 block text-xs font-medium text-teal-100"
           >
             Catatan untuk guru
           </label>
@@ -124,7 +125,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <SubmitButton label={p ? "Kumpulkan Ulang" : "Kumpulkan"} />
           {p ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-teal-300/80">
               Mengumpulkan ulang akan menghapus nilai dan komentar sebelumnya.
             </p>
           ) : null}
@@ -136,7 +137,7 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
           <input type="hidden" name="id" value={p.id} />
           <button
             type="submit"
-            className="rounded-md border border-rose-300 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50"
+            className="rounded-md border border-coral-500/40 px-2.5 py-1 text-xs text-coral-300 hover:bg-coral-500/10"
           >
             Tarik Pengumpulan
           </button>
@@ -166,8 +167,8 @@ export default async function SiswaTugasPage(props: { searchParams: SearchParams
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Tugas Saya</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Tugas Saya</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Kumpulkan tugas dengan menyertakan tautan pekerjaan dan/atau catatan.
       </p>
 

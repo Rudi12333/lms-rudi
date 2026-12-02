@@ -1,8 +1,5 @@
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
-import { ROLE_HOME } from "@/lib/constants";
+import LandingPage from "./landing-page";
 
-export default async function HomePage() {
-  const session = await getSession();
-  redirect(session ? ROLE_HOME[session.role] : "/login");
+export default function HomePage() {
+  return <LandingPage />;
 }

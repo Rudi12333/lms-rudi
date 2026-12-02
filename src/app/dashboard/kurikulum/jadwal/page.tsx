@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
@@ -23,8 +23,8 @@ export default async function KurikulumJadwalPage(props: { searchParams: SearchP
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Kelola Jadwal</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Kelola Jadwal</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Susun jadwal pelajaran. Sistem menolak jam yang bentrok pada kelas & hari yang sama.
       </p>
 
@@ -50,7 +50,7 @@ export default async function KurikulumJadwalPage(props: { searchParams: SearchP
               name="kelasId"
               options={kelas.map((k) => ({ value: k.id, label: k.name }))}
             />
-            <FormField label="Nama Mata Pelajaran" name="mapel" placeholder="Contoh: Matematika" />
+            <FormField label="Nama Mata Pelajaran" name="mapel" placeholder="Contoh: Informatika" />
             <FormSelect
               label="Guru Pengajar"
               name="guruId"
@@ -75,7 +75,7 @@ export default async function KurikulumJadwalPage(props: { searchParams: SearchP
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                   <th className="py-2 pr-3">Hari</th>
                   <th className="py-2 pr-3">Jam</th>
                   <th className="py-2 pr-3">Kelas</th>
@@ -84,24 +84,24 @@ export default async function KurikulumJadwalPage(props: { searchParams: SearchP
                   <th className="py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/10">
                 {jadwal.map((j) => (
                   <tr key={j.id}>
-                    <td className="py-2 pr-3 text-slate-600">{j.hari}</td>
-                    <td className="py-2 pr-3 text-slate-600">
+                    <td className="py-2 pr-3 text-teal-200">{j.hari}</td>
+                    <td className="py-2 pr-3 text-teal-200">
                       {j.jamMulai}-{j.jamSelesai}
                     </td>
-                    <td className="py-2 pr-3 font-medium text-slate-800">
+                    <td className="py-2 pr-3 font-medium text-white">
                       {j.kelas.name}
                     </td>
-                    <td className="py-2 pr-3 text-slate-600">{j.mapel}</td>
-                    <td className="py-2 pr-3 text-slate-600">{j.guru.name}</td>
+                    <td className="py-2 pr-3 text-teal-200">{j.mapel}</td>
+                    <td className="py-2 pr-3 text-teal-200">{j.guru.name}</td>
                     <td className="py-2 text-right">
                       <form action={deleteJadwal} className="inline">
                         <input type="hidden" name="id" value={j.id} />
                         <button
                           type="submit"
-                          className="rounded-md border border-rose-300 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-coral-500/40 px-2.5 py-1 text-xs text-coral-300 hover:bg-coral-500/10"
                         >
                           Hapus
                         </button>

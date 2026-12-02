@@ -1,8 +1,9 @@
-export const ROLES = ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"] as const;
+﻿export const ROLES = ["OKUS", "ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"] as const;
 
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABEL: Record<Role, string> = {
+  OKUS: "Okus",
   ADMIN: "Admin",
   GURU: "Guru",
   SISWA: "Siswa",
@@ -11,11 +12,12 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const ROLE_COLOR: Record<Role, string> = {
-  ADMIN: "bg-purple-100 text-purple-700",
-  GURU: "bg-emerald-100 text-emerald-700",
-  SISWA: "bg-blue-100 text-blue-700",
-  KEPSEK: "bg-amber-100 text-amber-700",
-  KURIKULUM: "bg-rose-100 text-rose-700",
+  OKUS: "bg-fuchsia-500/20 text-fuchsia-200 ring-1 ring-fuchsia-400/30",
+  ADMIN: "bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30",
+  GURU: "bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/30",
+  SISWA: "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/30",
+  KEPSEK: "bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/30",
+  KURIKULUM: "bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/30",
 };
 
 export function isRole(value: string): value is Role {
@@ -24,6 +26,7 @@ export function isRole(value: string): value is Role {
 
 /** Halaman dashboard tiap role */
 export const ROLE_HOME: Record<Role, string> = {
+  OKUS: "/dashboard/okus",
   ADMIN: "/dashboard/admin",
   GURU: "/dashboard/guru",
   SISWA: "/dashboard/siswa",

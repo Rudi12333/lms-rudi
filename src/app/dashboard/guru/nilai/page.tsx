@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash } from "@/components/form";
@@ -8,7 +8,7 @@ import { pick, type SearchParams } from "@/lib/params";
 const SEMESTER = ["Ganjil", "Genap"] as const;
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-slate-300 px-2 py-1 text-xs outline-none focus:border-blue-500";
+  "w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light";
 
 export default async function GuruNilaiPage(props: { searchParams: SearchParams }) {
   const session = await requireRole("GURU");
@@ -35,8 +35,8 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Penilaian</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Penilaian</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Input nilai akhir siswa per mata pelajaran dan semester. Menyimpan ulang pada semester
         yang sama akan memperbarui nilai sebelumnya.
       </p>
@@ -63,15 +63,15 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                   return (
                     <div
                       key={siswa.id}
-                      className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2.5"
+                      className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-white/10 px-3 py-2.5"
                     >
                       <div className="min-w-0 basis-48">
-                        <p className="truncate text-sm font-medium text-slate-800">
+                        <p className="truncate text-sm font-medium text-white">
                           {siswa.name}
                         </p>
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {tercatat.length === 0 ? (
-                            <span className="text-xs text-slate-400">Belum dinilai</span>
+                            <span className="text-xs text-teal-300/70">Belum dinilai</span>
                           ) : (
                             tercatat.map((n) => (
                               <form key={n.id} action={deleteNilai} className="inline-flex">
@@ -86,9 +86,9 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                                 <button
                                   type="submit"
                                   aria-label={`Hapus nilai ${n.semester} ${siswa.name}`}
-                                  className="ml-1 text-xs text-rose-500 hover:text-rose-700"
+                                  className="ml-1 text-xs text-coral-500 hover:text-coral-300"
                                 >
-                                  ✕
+                                  âœ•
                                 </button>
                               </form>
                             ))
@@ -102,7 +102,7 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                         <div className="w-24">
                           <label
                             htmlFor={`sem-${m.id}-${siswa.id}`}
-                            className="mb-0.5 block text-[11px] text-slate-500"
+                            className="mb-0.5 block text-[11px] text-teal-300/80"
                           >
                             Semester
                           </label>
@@ -122,7 +122,7 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                         <div className="w-20">
                           <label
                             htmlFor={`nilai-${m.id}-${siswa.id}`}
-                            className="mb-0.5 block text-[11px] text-slate-500"
+                            className="mb-0.5 block text-[11px] text-teal-300/80"
                           >
                             Nilai
                           </label>
@@ -140,7 +140,7 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                         <div className="w-40">
                           <label
                             htmlFor={`cat-${m.id}-${siswa.id}`}
-                            className="mb-0.5 block text-[11px] text-slate-500"
+                            className="mb-0.5 block text-[11px] text-teal-300/80"
                           >
                             Catatan
                           </label>
@@ -154,7 +154,7 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                         </div>
                         <button
                           type="submit"
-                          className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                          className="rounded-md bg-brand px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-light"
                         >
                           Simpan
                         </button>

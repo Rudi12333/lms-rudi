@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
@@ -29,8 +29,8 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Kelola Tugas</h1>
-      <p className="-mt-3 text-sm text-slate-500">
+      <h1 className="text-xl font-bold text-white">Kelola Tugas</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">
         Buat tugas, pantau pengumpulan, dan beri nilai.
       </p>
 
@@ -51,7 +51,7 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
               }))}
             />
             <div className="sm:col-span-2">
-              <label htmlFor="deskripsi" className="mb-1 block text-sm font-medium text-slate-700">
+              <label htmlFor="deskripsi" className="mb-1 block text-sm font-medium text-teal-100">
                 Deskripsi Tugas
               </label>
               <textarea
@@ -60,7 +60,7 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                 rows={3}
                 required
                 placeholder="Instructions untuk siswa..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <FormField label="Deadline" name="deadline" type="datetime-local" />
@@ -77,11 +77,11 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
         ) : (
           <div className="space-y-4">
             {tugas.map((t) => (
-              <div key={t.id} className="rounded-lg border border-slate-200 p-4">
+              <div key={t.id} className="rounded-lg border border-white/10 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800">{t.judul}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="text-sm font-semibold text-white">{t.judul}</p>
+                    <p className="mt-0.5 text-xs text-teal-300/80">
                       {t.mapel.nama} • {t.kelas.name} • Deadline{" "}
                       {new Date(t.deadline).toLocaleString("id-ID", {
                         day: "numeric",
@@ -96,64 +96,64 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                     <input type="hidden" name="id" value={t.id} />
                     <button
                       type="submit"
-                      className="rounded-md border border-rose-300 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                      className="rounded-md border border-coral-500/40 px-2.5 py-1 text-xs text-coral-300 hover:bg-coral-500/10"
                     >
                       Hapus
                     </button>
                   </form>
                 </div>
 
-                <p className="mt-2 text-sm text-slate-600">{t.deskripsi}</p>
+                <p className="mt-2 text-sm text-teal-200">{t.deskripsi}</p>
 
-                <div className="mt-3 border-t border-slate-100 pt-3">
-                  <p className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <p className="mb-2 text-xs font-semibold tracking-wide text-teal-300/80 uppercase">
                     Pengumpulan ({t.pengumpulan.length})
                   </p>
                   {t.pengumpulan.length === 0 ? (
-                    <p className="text-xs text-slate-400">Belum ada siswa yang mengumpulkan.</p>
+                    <p className="text-xs text-teal-300/70">Belum ada siswa yang mengumpulkan.</p>
                   ) : (
                     <div className="space-y-2">
                       {t.pengumpulan.map((p) => (
                         <form
                           key={p.id}
                           action={nilaiiTugas}
-                          className="flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 px-3 py-2"
+                          className="flex flex-wrap items-end gap-2 rounded-lg bg-white/5 px-3 py-2"
                         >
                           <input type="hidden" name="id" value={p.id} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-slate-800">
+                            <p className="truncate text-sm font-medium text-white">
                               {p.siswa.name}
                             </p>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-teal-300/80">
                               {p.fileUrl ? (
                                 <a
                                   href={p.fileUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-blue-600 hover:underline"
+                                  className="text-brand-light hover:underline"
                                 >
                                   {p.fileName ?? "Buka tautan"}
                                 </a>
                               ) : (
                                 "Tanpa tautan"
                               )}{" "}
-                              •{" "}
+                              â€¢{" "}
                               {new Date(p.createdAt).toLocaleDateString("id-ID", {
                                 day: "numeric",
                                 month: "short",
                               })}
                               {p.createdAt > t.deadline ? (
-                                <span className="ml-1 font-medium text-rose-600">(terlambat)</span>
+                                <span className="ml-1 font-medium text-coral-300">(terlambat)</span>
                               ) : null}
                             </p>
                             {p.catatan ? (
-                              <p className="truncate text-xs text-slate-500">
+                              <p className="truncate text-xs text-teal-300/80">
                                 Catatan siswa: {p.catatan}
                               </p>
                             ) : null}
                           </div>
                           <div className="w-20">
-                            <label className="mb-0.5 block text-[11px] text-slate-500">Nilai</label>
+                            <label className="mb-0.5 block text-[11px] text-teal-300/80">Nilai</label>
                             <input
                               name="nilai"
                               type="number"
@@ -161,21 +161,21 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                               max={100}
                               step="0.5"
                               defaultValue={p.nilaiTugas ?? ""}
-                              className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs outline-none focus:border-blue-500"
+                              className="w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light"
                             />
                           </div>
                           <div className="w-32">
-                            <label className="mb-0.5 block text-[11px] text-slate-500">Komentar</label>
+                            <label className="mb-0.5 block text-[11px] text-teal-300/80">Komentar</label>
                             <input
                               name="catatan"
                               type="text"
                               defaultValue={p.catatan ?? ""}
-                              className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs outline-none focus:border-blue-500"
+                              className="w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light"
                             />
                           </div>
                           <button
                             type="submit"
-                            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                            className="rounded-md bg-brand px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-light"
                           >
                             Simpan
                           </button>

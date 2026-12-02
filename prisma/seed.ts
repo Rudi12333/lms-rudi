@@ -70,96 +70,120 @@ async function main() {
   });
 
   const siswa1 = await prisma.user.create({
-    data: {
-      email: "siswa@lms.sch.id",
-      password: hash,
-      name: "Rizky Pratama",
-      role: "SISWA",
-    },
+    data: { email: "siswa@lms.sch.id", password: hash, name: "Rizky Pratama", role: "SISWA" },
   });
-
   const siswa2 = await prisma.user.create({
-    data: {
-      email: "siti@lms.sch.id",
-      password: hash,
-      name: "Siti Nurhaliza",
-      role: "SISWA",
-    },
+    data: { email: "siti@lms.sch.id", password: hash, name: "Siti Nurhaliza", role: "SISWA" },
+  });
+  const siswa3 = await prisma.user.create({
+    data: { email: "dimas@lms.sch.id", password: hash, name: "Dimas Anggara", role: "SISWA" },
   });
 
-  const siswa3 = await prisma.user.create({
-    data: {
-      email: "dimas@lms.sch.id",
-      password: hash,
-      name: "Dimas Anggara",
-      role: "SISWA",
-    },
-  });
+  const namaSiswaTambahan = [
+    "Aisyah Putri", "Bayu Anggara", "Citra Lestari", "Doni Saputra", "Eka Wulandari",
+    "Fajar Nugroho", "Gita Permata", "Hadi Prasetyo", "Intan Maharani", "Joko Susilo",
+    "Kartika Sari", "Lukman Hakim", "Maya Indah", "Nanda Pratama", "Olivia Rahma",
+    "Putra Aditya", "Qori Amelia", "Rina Safitri", "Surya Wijaya", "Tika Handayani",
+    "Umar Faruq", "Vina Oktaviani", "Wahyu Hidayat", "Yusuf Maulana", "Zahra Aulia",
+    "Andi Saputra", "Bela Safira", "Cahyo Ramadhan", "Dewi Lestari", "Eko Prasetyo",
+    "Fitriani", "Galih Prakoso", "Hana Kamila", "Irfan Maulana", "Kevin Pratama",
+    "Laila Salsabila", "Miko Aditya", "Nadia Putri", "Oki Firmansyah", "Putri Ayu",
+  ];
+  const siswaTambahan = [];
+  for (let i = 0; i < namaSiswaTambahan.length; i++) {
+    const n = String(i + 4).padStart(2, "0");
+    siswaTambahan.push(
+      await prisma.user.create({
+        data: { email: `siswa${n}@lms.sch.id`, name: namaSiswaTambahan[i], password: hash, role: "SISWA" },
+      }),
+    );
+  }
+  const semuaSiswa = [siswa1, siswa2, siswa3, ...siswaTambahan];
 
   console.log("Membuat kelas...");
-  const kelasX = await prisma.kelas.create({
-    data: {
-      name: "X IPA 1",
-      tingkat: "X",
-      tahunAjaran: "2025/2026",
-      waliKelasId: guru.id,
-    },
-  });
+  const daftarKelas = [
+    { name: "X PPLG 1", tingkat: "X", jurusan: "PPLG", waliKelasId: guru.id },
+    { name: "X BDR 2", tingkat: "X", jurusan: "BDR", waliKelasId: guru2.id },
+    { name: "XI DKV 1", tingkat: "XI", jurusan: "DKV", waliKelasId: guru.id },
+    { name: "XI TJKT 1", tingkat: "XI", jurusan: "TJKT", waliKelasId: guru2.id },
+    { name: "XI MPLB 1", tingkat: "XI", jurusan: "MPLB", waliKelasId: guru.id },
+    { name: "XII PM 1", tingkat: "XII", jurusan: "PM", waliKelasId: guru2.id },
+  ];
 
-  const kelasXi = await prisma.kelas.create({
-    data: {
-      name: "XI IPA 2",
-      tingkat: "XI",
-      tahunAjaran: "2025/2026",
-      waliKelasId: guru2.id,
-    },
-  });
+  const kelas: Record<string, { id: string }> = {};
+  for (const k of daftarKelas) {
+    kelas[k.name] = await prisma.kelas.create({
+      data: { ...k, tahunAjaran: "2025/2026" },
+    });
+  }
 
-  await prisma.kelasSiswa.createMany({
-    data: [
-      { kelasId: kelasX.id, siswaId: siswa1.id },
-      { kelasId: kelasX.id, siswaId: siswa2.id },
-      { kelasId: kelasXi.id, siswaId: siswa3.id },
-    ],
-  });
+  const kelasPplg = kelas["X PPLG 1"];
+  const kelasBdr = kelas["X BDR 2"];
+  const kelasMplb = kelas["XI MPLB 1"];
+
+  const kelasIds = daftarKelas.map((k) => kelas[k.name].id);
+  const keanggotaan = semuaSiswa.map((s, i) => ({
+    kelasId: kelasIds[i % kelasIds.length],
+    siswaId: s.id,
+  }));
+  keanggotaan[0].kelasId = kelasPplg.id;
+  keanggotaan[1].kelasId = kelasBdr.id;
+  keanggotaan[2].kelasId = kelasMplb.id;
+  await prisma.kelasSiswa.createMany({ data: keanggotaan });
 
   console.log("Membuat mata pelajaran...");
   const mapel = await prisma.mapel.create({
     data: {
-      kode: "MTK-XIPA1",
-      nama: "Matematika",
-      kelasId: kelasX.id,
+      kode: "DDP-XPPLG1",
+      nama: "Dasar-Dasar Pemrograman",
+      kelasId: kelasPplg.id,
       guruId: guru.id,
-      deskripsi: "Pembelajaran matematika untuk kelas X IPA.",
+      deskripsi: "Pembelajaran dasar pemrograman untuk kelas X PPLG 1.",
     },
   });
 
   const mapel2 = await prisma.mapel.create({
     data: {
-      kode: "FIS-XIPA1",
-      nama: "Fisika",
-      kelasId: kelasX.id,
+      kode: "INF-XPPLG1",
+      nama: "Informatika",
+      kelasId: kelasPplg.id,
       guruId: guru.id,
     },
   });
 
   const mapel3 = await prisma.mapel.create({
     data: {
-      kode: "BIO-XIIPA2",
-      nama: "Biologi",
-      kelasId: kelasXi.id,
+      kode: "PKB-XIMPLB1",
+      nama: "Perilaku Konsumen",
+      kelasId: kelasMplb.id,
       guruId: guru2.id,
     },
   });
 
+  console.log("Menentukan guru pengampu kelas...");
+  for (const k of daftarKelas) {
+    const mapelKelas = await prisma.mapel.findMany({
+      where: { kelasId: kelas[k.name].id },
+      select: { guruId: true },
+    });
+    const guruIds = Array.from(
+      new Set(mapelKelas.map((m) => m.guruId).filter((g): g is string => !!g)),
+    );
+    if (guruIds.length > 0) {
+      await prisma.kelasGuru.createMany({
+        data: guruIds.map((guruId) => ({ kelasId: kelas[k.name].id, guruId })),
+      });
+    }
+  }
+
   console.log("Membuat tugas...");
   const tugas1 = await prisma.tugas.create({
     data: {
-      judul: "Latihan Aljabar Linear",
+      judul: "Latihan Variabel dan Tipe Data",
       deskripsi:
-        "Kerjakan soal 1-20 pada buku bab 2. Tulis jawaban di kertas lalu unggah foto.",
+        "Kerjakan latihan 1-20 pada modul bab 2. Tulis jawaban di kertas lalu unggah foto.",
       mapelId: mapel.id,
-      kelasId: kelasX.id,
+      kelasId: kelasPplg.id,
       guruId: guru.id,
       deadline: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
     },
@@ -167,10 +191,10 @@ async function main() {
 
   const tugas2 = await prisma.tugas.create({
     data: {
-      judul: "Laporan Dinamika Gerak",
-      deskripsi: "Buat laporan praktikum Percobaan 1Motion of a Projectile.",
+      judul: "Laporan Praktikum Jaringan",
+      deskripsi: "Buat laporan praktikum Percobaan 1: Konfigurasi Jaringan LAN.",
       mapelId: mapel2.id,
-      kelasId: kelasX.id,
+      kelasId: kelasPplg.id,
       guruId: guru.id,
       deadline: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
     },
@@ -178,11 +202,11 @@ async function main() {
 
   await prisma.tugas.create({
     data: {
-      judul: "Makalah Sistem Pernapasan",
+      judul: "Makalah Hak Konsumen",
       deskripsi:
-        "Makalah minimal 3 halaman mengenai sistem pernapasan manusia.",
+        "Makalah minimal 3 halaman mengenai hak dan kewajiban konsumen.",
       mapelId: mapel3.id,
-      kelasId: kelasXi.id,
+      kelasId: kelasMplb.id,
       guruId: guru2.id,
       deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     },
@@ -194,7 +218,7 @@ async function main() {
       tugasId: tugas2.id,
       siswaId: siswa1.id,
       catatan: "Sudah saya kerjakan, mohon dicek.",
-      fileName: "laporan-dinamika.pdf",
+      fileName: "laporan-jaringan.pdf",
       fileUrl: "/uploads/contoh-laporan.pdf",
       nilaiTugas: 85,
     },
@@ -212,11 +236,26 @@ async function main() {
 
   console.log("Membuat nilai...");
   const nilaiData = [
-    { siswaId: siswa1.id, mapel: "Matematika", kelas: "X IPA 1", nilai: 88 },
-    { siswaId: siswa1.id, mapel: "Fisika", kelas: "X IPA 1", nilai: 79 },
-    { siswaId: siswa2.id, mapel: "Matematika", kelas: "X IPA 1", nilai: 92 },
-    { siswaId: siswa2.id, mapel: "Fisika", kelas: "X IPA 1", nilai: 85 },
-    { siswaId: siswa3.id, mapel: "Biologi", kelas: "XI IPA 2", nilai: 90 },
+    {
+      siswaId: siswa1.id,
+      mapel: "Dasar-Dasar Pemrograman",
+      kelas: "X PPLG 1",
+      nilai: 88,
+    },
+    { siswaId: siswa1.id, mapel: "Informatika", kelas: "X PPLG 1", nilai: 79 },
+    {
+      siswaId: siswa2.id,
+      mapel: "Dasar-Dasar Pemrograman",
+      kelas: "X BDR 2",
+      nilai: 92,
+    },
+    { siswaId: siswa2.id, mapel: "Informatika", kelas: "X BDR 2", nilai: 85 },
+    {
+      siswaId: siswa3.id,
+      mapel: "Perilaku Konsumen",
+      kelas: "XI MPLB 1",
+      nilai: 90,
+    },
   ];
 
   for (const n of nilaiData) {
@@ -249,46 +288,46 @@ async function main() {
       hari: "Senin",
       m: "07:00",
       s: "08:30",
-      k: kelasX.id,
-      mapel: "Matematika",
+      k: kelasPplg.id,
+      mapel: "Dasar-Dasar Pemrograman",
       g: guru.id,
-      r: "R. 101",
+      r: "Lab Komputer",
     },
     {
       hari: "Senin",
       m: "08:30",
       s: "10:00",
-      k: kelasX.id,
-      mapel: "Fisika",
+      k: kelasPplg.id,
+      mapel: "Informatika",
       g: guru.id,
-      r: "Lab IPA",
+      r: "Lab Komputer",
     },
     {
       hari: "Selasa",
       m: "07:00",
       s: "08:30",
-      k: kelasX.id,
-      mapel: "Matematika",
-      g: guru.id,
-      r: "R. 101",
+      k: kelasBdr.id,
+      mapel: "Desain Grafis",
+      g: guru2.id,
+      r: "Lab DKV",
     },
     {
       hari: "Rabu",
       m: "09:15",
       s: "10:45",
-      k: kelasX.id,
-      mapel: "Fisika",
-      g: guru.id,
-      r: "Lab IPA",
+      k: kelas["XI TJKT 1"].id,
+      mapel: "Teknik Elektronika",
+      g: guru2.id,
+      r: "Lab TJKT",
     },
     {
       hari: "Kamis",
       m: "07:00",
       s: "08:30",
-      k: kelasXi.id,
-      mapel: "Biologi",
+      k: kelasMplb.id,
+      mapel: "Perilaku Konsumen",
       g: guru2.id,
-      r: "Lab IPA",
+      r: "R. 102",
     },
   ];
 

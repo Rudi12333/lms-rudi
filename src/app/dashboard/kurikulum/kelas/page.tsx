@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+﻿import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
@@ -33,15 +33,16 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Kelola Kelas</h1>
-      <p className="-mt-3 text-sm text-slate-500">Buat kelas dan tentukan wali kelas.</p>
+      <h1 className="text-xl font-bold text-white">Kelola Kelas</h1>
+      <p className="-mt-3 text-sm text-teal-300/80">Buat kelas dan tentukan wali kelas.</p>
 
       <Flash sukses={pick(params.sukses)} error={pick(params.error)} />
 
       <Card title="Tambah Kelas">
         <form action={createKelas} className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Nama Kelas" name="name" placeholder="Contoh: X IPA 1" />
+          <FormField label="Nama Kelas" name="name" placeholder="Contoh: X PPLG 1" />
           <FormField label="Tingkat" name="tingkat" placeholder="Contoh: X" />
+          <FormField label="Jurusan" name="jurusan" required={false} placeholder="Contoh: PPLG" />
           <FormField label="Tahun Ajaran" name="tahunAjaran" placeholder="Contoh: 2025/2026" />
           <FormSelect
             label="Wali Kelas"
@@ -62,9 +63,10 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+              <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                 <th className="py-2 pr-3">Kelas</th>
                 <th className="py-2 pr-3">Tingkat</th>
+                <th className="py-2 pr-3">Jurusan</th>
                 <th className="py-2 pr-3">TA</th>
                 <th className="py-2 pr-3">Wali Kelas</th>
                 <th className="py-2 pr-3">Siswa</th>
@@ -72,16 +74,17 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
                 <th className="py-2">Sesi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/10">
               {kelas.map((k) => (
                 <tr key={k.id}>
-                  <td className="py-2 pr-3 font-medium text-slate-800">{k.name}</td>
-                  <td className="py-2 pr-3 text-slate-600">{k.tingkat}</td>
-                  <td className="py-2 pr-3 text-slate-600">{k.tahunAjaran}</td>
-                  <td className="py-2 pr-3 text-slate-600">{k.waliKelas?.name ?? "-"}</td>
-                  <td className="py-2 pr-3 text-slate-600">{k._count.anggota}</td>
-                  <td className="py-2 pr-3 text-slate-600">{k._count.mapel}</td>
-                  <td className="py-2 text-slate-600">{k._count.jadwal}</td>
+                  <td className="py-2 pr-3 font-medium text-white">{k.name}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k.tingkat}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k.jurusan ?? "-"}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k.tahunAjaran}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k.waliKelas?.name ?? "-"}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k._count.anggota}</td>
+                  <td className="py-2 pr-3 text-teal-200">{k._count.mapel}</td>
+                  <td className="py-2 text-teal-200">{k._count.jadwal}</td>
                 </tr>
               ))}
             </tbody>
@@ -115,12 +118,12 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
           {k.anggota.length === 0 ? (
             <EmptyState message="Belum ada siswa di kelas ini." />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-white/10">
               {k.anggota.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-800">{a.siswa.name}</p>
-                    <p className="truncate text-xs text-slate-500">{a.siswa.email}</p>
+                    <p className="truncate text-sm font-medium text-white">{a.siswa.name}</p>
+                    <p className="truncate text-xs text-teal-300/80">{a.siswa.email}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {!a.siswa.isActive ? <Badge tone="red">Nonaktif</Badge> : null}
@@ -128,7 +131,7 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
                       <input type="hidden" name="id" value={a.id} />
                       <button
                         type="submit"
-                        className="rounded-md border border-rose-300 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                        className="rounded-md border border-coral-500/40 px-2.5 py-1 text-xs text-coral-300 hover:bg-coral-500/10"
                       >
                         Keluarkan
                       </button>
@@ -143,3 +146,4 @@ export default async function KurikulumKelasPage(props: { searchParams: SearchPa
     </>
   );
 }
+

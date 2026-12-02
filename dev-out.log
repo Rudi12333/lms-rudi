@@ -1,0 +1,42 @@
+
+> lms-syahrudin@0.1.0 dev
+> next dev
+
+▲ Next.js 16.3.7 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.30.8.224:3000
+- Environments: .env
+✓ Ready in 937ms
+✓ Running next.config.ts took 108ms
+
+ GET /login 200 in 920ms (next.js: 166ms, proxy.ts: 375ms, application-code: 379ms)
+ GET /login 200 in 165ms (next.js: 10ms, proxy.ts: 13ms, application-code: 142ms)
+ GET /login 200 in 137ms (next.js: 12ms, proxy.ts: 10ms, application-code: 114ms)
+ GET /login 200 in 344ms (next.js: 41ms, proxy.ts: 46ms, application-code: 257ms)
+ POST /api/auth/login 200 in 364ms (next.js: 146ms, application-code: 217ms)
+ GET /dashboard/siswa 200 in 448ms (next.js: 53ms, proxy.ts: 23ms, application-code: 371ms)
+ GET /dashboard/siswa 200 in 161ms (next.js: 25ms, proxy.ts: 16ms, application-code: 120ms)
+ GET /api/auth/logout 405 in 73ms (next.js: 67ms, application-code: 6ms)
+ GET /login 200 in 225ms (next.js: 57ms, proxy.ts: 16ms, application-code: 152ms)
+ GET /login 200 in 210ms (next.js: 7ms, proxy.ts: 16ms, application-code: 187ms)
+ POST /api/auth/login 200 in 115ms (next.js: 5ms, application-code: 109ms)
+ GET /dashboard/siswa 200 in 241ms (next.js: 4ms, proxy.ts: 7ms, application-code: 231ms)
+ GET /dashboard/siswa 200 in 157ms (next.js: 12ms, proxy.ts: 50ms, application-code: 94ms)
+ GET /login 200 in 111ms (next.js: 11ms, proxy.ts: 10ms, application-code: 90ms)
+ POST /api/auth/login 200 in 179ms (next.js: 9ms, application-code: 170ms)
+ GET /dashboard/admin 200 in 270ms (next.js: 53ms, proxy.ts: 12ms, application-code: 206ms)
+ GET /dashboard/admin 200 in 157ms (next.js: 13ms, proxy.ts: 7ms, application-code: 137ms)
+ GET /dashboard/admin/kelas 200 in 1427ms (next.js: 185ms, proxy.ts: 24ms, application-code: 1218ms)
+ GET /dashboard/kurikulum/kelas 200 in 493ms (next.js: 44ms, proxy.ts: 6ms, application-code: 443ms)
+ GET /login?callbackUrl=%2F 200 in 106ms (next.js: 7ms, proxy.ts: 8ms, application-code: 90ms)
+ GET /login 200 in 127ms (next.js: 9ms, proxy.ts: 9ms, application-code: 110ms)
+ GET /login 200 in 163ms (next.js: 31ms, proxy.ts: 11ms, application-code: 120ms)
+ GET /login 200 in 126ms (next.js: 9ms, proxy.ts: 14ms, application-code: 103ms)
+ GET /login 200 in 218ms (next.js: 8ms, proxy.ts: 9ms, application-code: 201ms)
+ POST /api/auth/login 200 in 130ms (next.js: 4ms, application-code: 126ms)
+ GET /dashboard/admin 200 in 189ms (next.js: 4ms, proxy.ts: 5ms, application-code: 180ms)
+ GET /dashboard/admin 200 in 106ms (next.js: 11ms, proxy.ts: 7ms, application-code: 88ms)
+ GET /dashboard/admin/kelas 200 in 1216ms (next.js: 7ms, proxy.ts: 9ms, application-code: 1200ms)
+ GET /dashboard/admin/kelas?sukses=1+guru+pengampu+disimpan+untuk+kelas+X+BDR+2&kelas=cmup0uueb000gudz4bbwh8rd3 200 in 344ms (next.js: 3ms, proxy.ts: 13ms, application-code: 327ms)
+ POST /dashboard/admin/kelas 200 in 446ms (next.js: 8ms, proxy.ts: 11ms, application-code: 428ms)
+  └─ ƒ setGuruKelas({}) in 36ms src/app/dashboard/admin/kelas/actions.ts

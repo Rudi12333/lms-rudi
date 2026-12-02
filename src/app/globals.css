@@ -1,8 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #0f172a;
+  color-scheme: dark;
+
+  /* Palet utama: navy gelap + biru/cyan/indigo yang hidup namun serasi. */
+  --teal-950: #070b16;
+  --teal-900: #0c1324;
+  --teal-800: #131d32;
+  --teal-700: #1c2942;
+  --teal-600: #2b3a59;
+  --teal-500: #2563eb;
+  --teal-400: #3b82f6;
+  --teal-300: #7dd3fc;
+  --teal-200: #bae6fd;
+  --teal-100: #e0f2fe;
+
+  /* Aksen sekunder (cyan/emerald/violet) dan status. */
+  --accent: #06b6d4;
+  --accent-light: #22d3ee;
+  --accent-violet: #8b5cf6;
+  --sand-200: #fde68a;
+  --sand-300: #fcd34d;
+  --sand-500: #f59e0b;
+  --coral-300: #fda4af;
+  --coral-500: #f43f5e;
+
+  --background: var(--teal-950);
+  --foreground: #eaf2ff;
 }
 
 @theme inline {
@@ -10,10 +34,206 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Lima tingkat warna utama, dipakai bergantian di seluruh situs. */
+  --color-ink: var(--teal-950);
+  --color-deep: var(--teal-900);
+  --color-mid: var(--teal-800);
+  --color-brand: var(--teal-500);
+  --color-soft: var(--teal-300);
+
+  /* Helper untuk gradasi dan Aksen. */
+  --color-brand-light: var(--accent-light);
+  --color-brand-pale: var(--teal-100);
+  --color-void: var(--teal-950);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-violet: var(--accent-violet);
+
+  /* Remap skala teal ke palet baru agar kelas text-teal-* mengikuti tema. */
+  --color-teal-50: #eff6ff;
+  --color-teal-100: var(--teal-100);
+  --color-teal-200: var(--teal-200);
+  --color-teal-300: var(--teal-300);
+  --color-teal-400: var(--teal-400);
+  --color-teal-500: var(--teal-500);
+  --color-teal-600: var(--teal-600);
+  --color-teal-700: var(--teal-700);
+  --color-teal-800: var(--teal-800);
+  --color-teal-900: var(--teal-900);
+  --color-teal-950: var(--teal-950);
+
+  /* Utilitas warna aksen (sand & coral) dipakai lewat kelas Tailwind. */
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-sand-500: var(--sand-500);
+  --color-coral-300: var(--coral-300);
+  --color-coral-500: var(--coral-500);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Font Geist hanya terpasang bila layout mengimpornya; sisanya pakai fallback sistem. */
+  font-family: var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Efek futuristik                                                    */
+/* ------------------------------------------------------------------ */
+
+/* Latar beraksen satu warna: dua gumpalan cahaya teal yang bergerak lambat. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 46rem;
+  height: 46rem;
+  border-radius: 9999px;
+  filter: blur(130px);
+  opacity: 0.3;
+  will-change: transform;
+}
+
+.aurora::before {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.95) 0%, transparent 70%);
+  top: -14rem;
+  left: -10rem;
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+
+.aurora::after {
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.9) 0%, transparent 70%);
+  top: 6rem;
+  right: -12rem;
+  animation: drift-b 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6rem, 4rem, 0) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-5rem, 6rem, 0) scale(1);
+  }
+}
+
+/* Grid halus sebagai tekstur latar. */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+  /* Panel kaca (glassmorphism). */
+.glass {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Teks bergradien. */
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    #e0f2fe 0%,
+    #38bdf8 40%,
+    #818cf8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cahaya pada tombol utama. */
+.glow {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.35),
+    0 10px 30px -10px rgba(37, 99, 235, 0.6);
+}
+
+.glow-hover {
+  transition: box-shadow 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+}
+
+.glow-hover:hover {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.55),
+    0 18px 44px -12px rgba(6, 182, 212, 0.45);
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+/* Garis gradien tipis di atas kartu. */
+.hairline-top {
+  position: relative;
+  overflow: hidden;
+}
+
+.hairline-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(34, 211, 238, 0.6),
+    rgba(139, 92, 246, 0.45),
+    transparent
+  );
+}
+
+/* Dropdown native (pilih kelas, dsb.) ikut tema gelap. */
+select,
+select option,
+select optgroup {
+  background-color: var(--teal-800);
+  color: var(--teal-100);
+}
+
+select option:checked,
+select option:hover {
+  background-color: var(--teal-600);
+  color: #fff;
+}
+
+input,
+textarea {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after {
+    animation: none;
+  }
+}
+

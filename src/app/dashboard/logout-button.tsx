@@ -1,4 +1,4 @@
-"use client";
+﻿﻿"use client";
 
 import { useRouter } from "next/navigation";
 
@@ -15,7 +15,7 @@ export default function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+      className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-teal-200 transition hover:border-coral-500/40 hover:bg-coral-500/10 hover:text-coral-300"
     >
       Keluar
     </button>

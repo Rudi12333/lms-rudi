@@ -1,4 +1,4 @@
-export function Flash({
+﻿export function Flash({
   sukses,
   error,
 }: {
@@ -12,7 +12,7 @@ export function Flash({
   if (!ok && !err) return null;
   return (
     <div
-      className={`rounded-lg px-4 py-3 text-sm ${error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
+      className={`rounded-lg px-4 py-3 text-sm ${error ? "border border-coral-500/30 bg-coral-500/10 text-coral-300" : "border border-teal-500/30 bg-teal-500/10 text-teal-200"
         }`}
     >
       {err ?? ok}
@@ -37,7 +37,7 @@ export function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-slate-700">
+      <label htmlFor={name} className="mb-1 block text-sm font-medium text-teal-200">
         {label}
       </label>
       <input
@@ -47,7 +47,7 @@ export function FormField({
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none transition focus:border-brand-light/60 focus:ring-2 focus:ring-brand/20"
       />
     </div>
   );
@@ -58,27 +58,32 @@ export function FormSelect({
   name,
   options,
   required = true,
+  defaultValue,
 }: {
   label: string;
   name: string;
   options: { value: string; label: string }[];
   required?: boolean;
+  /** Nilai yang terpilih saat render. Kosongkan "" agar tampil "-- Pilih --". */
+  defaultValue?: string;
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-slate-700">
+      <label htmlFor={name} className="mb-1 block text-sm font-medium text-teal-200">
         {label}
       </label>
       <select
         id={name}
         name={name}
         required={required}
-        defaultValue=""
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        defaultValue={defaultValue ?? ""}
+        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none transition focus:border-brand-light/60 focus:ring-2 focus:ring-brand/20"
       >
-        <option value="" disabled>
-          -- Pilih --
-        </option>
+        {defaultValue ? null : (
+          <option value="" disabled>
+            -- Pilih --
+          </option>
+        )}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -93,7 +98,7 @@ export function SubmitButton({ label }: { label: string }) {
   return (
     <button
       type="submit"
-      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+      className="glow-hover rounded-lg bg-gradient-to-r from-brand to-brand-light px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
     >
       {label}
     </button>
