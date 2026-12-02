@@ -1,17 +1,16 @@
-## Laragon / MySQL Setup
+## MongoDB Atlas Setup
 
-1. Start MySQL from the Laragon menu and create a database named `lms_syahrudin` using HeidiSQL or phpMyAdmin.
+1. Create a MongoDB Atlas cluster and database user. Configure Atlas Network Access to allow connections from your development machine and deployment environment.
 
-2. Set `DATABASE_URL` in `.env` to the Laragon MySQL connection string (Laragon's default MySQL `root` account has no password):
+2. Set `MongoDB_URI` in `.env` to the Atlas connection string. Replace the placeholders with your Atlas username, password, and cluster hostname:
 
    ```env
-   DATABASE_URL="mysql://root@127.0.0.1:3306/lms_syahrudin"
+   MongoDB_URI="mongodb+srv://<username>:<password>@<cluster-host>/lms_syahrudin?retryWrites=true&w=majority&appName=lms-syahrudin"
    ```
 
-   If your MySQL account has a password or uses a different port, update the URL accordingly.
-   Keep `AUTH_SECRET` set in `.env`; use a unique secret for each deployment.
+   URL-encode special characters in the username or password. Keep `AUTH_SECRET` set in `.env`; use a unique random secret for each deployment.
 
-3. Install dependencies, create the tables, and load sample data:
+3. Install dependencies, create the collections and indexes, and load local demo data:
 
    ```bash
    npm install
@@ -20,7 +19,14 @@
 
 4. Start the development server with `npm run dev`.
 
-Existing SQLite data is not migrated automatically; `npm run setup` seeds the MySQL database configured by `DATABASE_URL`.
+The previous Laragon/MySQL data is not migrated automatically. MongoDB Atlas provides the replica set required by Prisma transactions.
+
+## Page Organization
+
+- `src/app/(public)` contains the landing and login pages.
+- `src/app/(portal)/dashboard` contains authenticated pages, grouped by role.
+- Parenthesized route groups organize files without adding URL segments, so existing links such as `/login` and `/dashboard/admin` stay the same.
+- API routes remain in `src/app/api`.
 
 ---
 
@@ -57,14 +63,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-Vercel cannot connect to your local Laragon database. Before deploying:
+Vercel cannot connect to a local database. Before deploying:
 
-1. Create a hosted MySQL database that accepts connections from Vercel. Do not use the local Laragon URL.
-2. Import this repository into Vercel and add `DATABASE_URL` (the hosted MySQL connection string) and a unique, random `AUTH_SECRET` under **Project Settings → Environment Variables**. Configure both Production and Preview, using a separate database for Preview.
-3. Set `DATABASE_URL` locally to the hosted database and run `npm run db:push` once to create its tables.
-4. Create the first admin from a trusted local terminal with `DATABASE_URL` still pointing at the hosted database, and set `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` (at least 12 characters). Run `npm run db:admin:create` once. Do not add these bootstrap variables to Vercel.
+1. Create a MongoDB Atlas cluster and database user. Allow connections from your development machine and configure Atlas Network Access for your Vercel deployment.
+2. Import this repository into Vercel and add the Atlas `MongoDB_URI` and a unique, random `AUTH_SECRET` under **Project Settings → Environment Variables**. Configure both Production and Preview, preferably with separate databases.
+3. Set `MongoDB_URI` locally to the production Atlas database and run `npm run db:push` once to create its collections and indexes.
+4. Create the first admin from a trusted local terminal with `MongoDB_URI` still pointing at the hosted database, and set `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` (at least 12 characters). Run `npm run db:admin:create` once. Do not add these bootstrap variables to Vercel.
 5. Deploy with Vercel's default Next.js build command, `npm run build`.
 
-Do not run `npm run setup` or `npm run db:seed` against production: they insert demo accounts with a known password, and the seed script deletes existing sample records. Use a provider's pooled/serverless-compatible MySQL URL if available.
+Do not run `npm run setup` or `npm run db:seed` against production: they insert demo accounts with a known password, and the seed script deletes existing sample records. Existing MySQL data is not copied to Atlas automatically.
 
 The `OKUS` role currently has a restricted placeholder dashboard; its operator features are not implemented.
