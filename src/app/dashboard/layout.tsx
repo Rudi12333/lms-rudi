@@ -7,6 +7,10 @@ type NavItem = { href: string; label: string; img: string };
 
 // Ikon SVG mini monokrom (flat) supaya sidebar konsisten dengan tema.
 const NAV: Record<Role, NavItem[]> = {
+  OKUS: [
+    { href: "/dashboard/okus", label: "Ringkasan", img: "/icons/grid.svg" },
+    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+  ],
   ADMIN: [
     { href: "/dashboard/admin", label: "Ringkasan", img: "/icons/grid.svg" },
     { href: "/dashboard/admin/pengguna", label: "Pengguna", img: "/icons/user.svg" },

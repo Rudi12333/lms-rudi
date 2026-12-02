@@ -57,6 +57,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Vercel cannot connect to your local Laragon database. Before deploying:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a hosted MySQL database that accepts connections from Vercel. Do not use the local Laragon URL.
+2. Import this repository into Vercel and add `DATABASE_URL` (the hosted MySQL connection string) and a unique, random `AUTH_SECRET` under **Project Settings → Environment Variables**. Configure both Production and Preview, using a separate database for Preview.
+3. Set `DATABASE_URL` locally to the hosted database and run `npm run db:push` once to create its tables.
+4. Create the first admin from a trusted local terminal with `DATABASE_URL` still pointing at the hosted database, and set `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` (at least 12 characters). Run `npm run db:admin:create` once. Do not add these bootstrap variables to Vercel.
+5. Deploy with Vercel's default Next.js build command, `npm run build`.
+
+Do not run `npm run setup` or `npm run db:seed` against production: they insert demo accounts with a known password, and the seed script deletes existing sample records. Use a provider's pooled/serverless-compatible MySQL URL if available.
+
+The `OKUS` role currently has a restricted placeholder dashboard; its operator features are not implemented.
