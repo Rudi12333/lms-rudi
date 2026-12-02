@@ -1,3 +1,29 @@
+## Laragon / MySQL Setup
+
+1. Start MySQL from the Laragon menu and create a database named `lms_syahrudin` using HeidiSQL or phpMyAdmin.
+
+2. Set `DATABASE_URL` in `.env` to the Laragon MySQL connection string (Laragon's default MySQL `root` account has no password):
+
+   ```env
+   DATABASE_URL="mysql://root@127.0.0.1:3306/lms_syahrudin"
+   ```
+
+   If your MySQL account has a password or uses a different port, update the URL accordingly.
+   Keep `AUTH_SECRET` set in `.env`; use a unique secret for each deployment.
+
+3. Install dependencies, create the tables, and load sample data:
+
+   ```bash
+   npm install
+   npm run setup
+   ```
+
+4. Start the development server with `npm run dev`.
+
+Existing SQLite data is not migrated automatically; `npm run setup` seeds the MySQL database configured by `DATABASE_URL`.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

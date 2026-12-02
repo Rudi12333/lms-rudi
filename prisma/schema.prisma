@@ -3,11 +3,11 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
-// SQLite tidak mendukung enum, jadi role disimpan sebagai String
+// MySQL role disimpan sebagai String
 // dengan nilai: OKUS | ADMIN | GURU | SISWA | KEPSEK | KURIKULUM
 
 /// Paket subscription platform (mis. Free, Basic, Pro, Enterprise).
