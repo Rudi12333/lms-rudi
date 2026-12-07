@@ -13,6 +13,7 @@ async function main() {
   await prisma.pengumpulan.deleteMany();
   await prisma.tugas.deleteMany();
   await prisma.mapel.deleteMany();
+  await prisma.kelasGuru.deleteMany();
   await prisma.kelasSiswa.deleteMany();
   await prisma.kelas.deleteMany();
   await prisma.user.deleteMany();
@@ -160,6 +161,15 @@ async function main() {
     },
   });
 
+  const mapel4 = await prisma.mapel.create({
+    data: {
+      kode: "DG-XBDR2",
+      nama: "Desain Grafis",
+      kelasId: kelasBdr.id,
+      guruId: guru2.id,
+    },
+  });
+
   console.log("Menentukan guru pengampu kelas...");
   for (const k of daftarKelas) {
     const mapelKelas = await prisma.mapel.findMany({
@@ -212,6 +222,18 @@ async function main() {
     },
   });
 
+  const tugasBdr = await prisma.tugas.create({
+    data: {
+      judul: "Poster Promosi Produk",
+      deskripsi:
+        "Buat desain poster promosi produk UMKM menggunakan aplikasi desain.",
+      mapelId: mapel4.id,
+      kelasId: kelasBdr.id,
+      guruId: guru2.id,
+      deadline: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+    },
+  });
+
   console.log("Membuat pengumpulan...");
   await prisma.pengumpulan.create({
     data: {
@@ -219,18 +241,29 @@ async function main() {
       siswaId: siswa1.id,
       catatan: "Sudah saya kerjakan, mohon dicek.",
       fileName: "laporan-jaringan.pdf",
-      fileUrl: "/uploads/contoh-laporan.pdf",
+      fileUrl: "https://drive.google.com/file/d/contoh-laporan",
       nilaiTugas: 85,
+      feedback: "Laporan rapi dan lengkap.",
     },
   });
 
   await prisma.pengumpulan.create({
     data: {
       tugasId: tugas1.id,
+      siswaId: semuaSiswa[6].id,
+      catatan: "Kumpulan jawaban latihan bab 2.",
+      fileName: "jawaban-bab2.pdf",
+      fileUrl: "https://drive.google.com/file/d/contoh-jawaban",
+    },
+  });
+
+  await prisma.pengumpulan.create({
+    data: {
+      tugasId: tugasBdr.id,
       siswaId: siswa2.id,
-      catatan: "Kumpulan jawaban.",
-      fileName: "jawaban-aljabar.pdf",
-      fileUrl: "/uploads/contoh-jawaban.pdf",
+      catatan: "Poster promosi sudah selesai.",
+      fileName: "poster-umkm.pdf",
+      fileUrl: "https://drive.google.com/file/d/contoh-poster",
     },
   });
 
@@ -238,20 +271,28 @@ async function main() {
   const nilaiData = [
     {
       siswaId: siswa1.id,
+      guruId: guru.id,
       mapel: "Dasar-Dasar Pemrograman",
       kelas: "X PPLG 1",
       nilai: 88,
     },
-    { siswaId: siswa1.id, mapel: "Informatika", kelas: "X PPLG 1", nilai: 79 },
+    {
+      siswaId: siswa1.id,
+      guruId: guru.id,
+      mapel: "Informatika",
+      kelas: "X PPLG 1",
+      nilai: 79,
+    },
     {
       siswaId: siswa2.id,
-      mapel: "Dasar-Dasar Pemrograman",
+      guruId: guru2.id,
+      mapel: "Desain Grafis",
       kelas: "X BDR 2",
       nilai: 92,
     },
-    { siswaId: siswa2.id, mapel: "Informatika", kelas: "X BDR 2", nilai: 85 },
     {
       siswaId: siswa3.id,
+      guruId: guru2.id,
       mapel: "Perilaku Konsumen",
       kelas: "XI MPLB 1",
       nilai: 90,
@@ -272,7 +313,7 @@ async function main() {
     await prisma.nilai.create({
       data: {
         siswaId: n.siswaId,
-        guruId: guru.id,
+        guruId: n.guruId,
         mapel: n.mapel,
         kelas: n.kelas,
         semester: "Genap",

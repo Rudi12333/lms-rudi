@@ -1,138 +1,122 @@
-import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { ROLE_LABEL, ROLE_COLOR, type Role } from "@/lib/constants";
 import LogoutButton from "./logout-button";
+import { SidebarNav, MobileNav, type NavItem } from "./nav-links";
 
-type NavItem = { href: string; label: string; img: string };
-
-// Ikon SVG mini monokrom (flat) supaya sidebar konsisten dengan tema.
 const NAV: Record<Role, NavItem[]> = {
   OKUS: [
-    { href: "/dashboard/okus", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/okus", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
   ADMIN: [
-    { href: "/dashboard/admin", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/admin/pengguna", label: "Pengguna", img: "/icons/user.svg" },
-    { href: "/dashboard/admin/kelas", label: "Kelas", img: "/icons/school.svg" },
-    { href: "/dashboard/admin/mapel", label: "Mata Pelajaran", img: "/icons/book.svg" },
-    { href: "/dashboard/admin/jadwal", label: "Jadwal", img: "/icons/calendar.svg" },
-    { href: "/dashboard/admin/pengumuman", label: "Pengumuman", img: "/icons/megaphone.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/admin", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/admin/pengguna", label: "Pengguna", icon: "user" },
+    { href: "/dashboard/admin/kelas", label: "Kelas", icon: "school" },
+    { href: "/dashboard/admin/mapel", label: "Mata Pelajaran", icon: "book" },
+    { href: "/dashboard/admin/jadwal", label: "Jadwal", icon: "calendar" },
+    { href: "/dashboard/admin/pengumuman", label: "Pengumuman", icon: "megaphone" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
   GURU: [
-    { href: "/dashboard/guru", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/guru/tugas", label: "Tugas", img: "/icons/task.svg" },
-    { href: "/dashboard/guru/nilai", label: "Penilaian", img: "/icons/check.svg" },
-    { href: "/dashboard/guru/siswa", label: "Siswa", img: "/icons/users.svg" },
-    { href: "/dashboard/guru/jadwal", label: "Jadwal", img: "/icons/calendar.svg" },
-    { href: "/dashboard/guru/pengumuman", label: "Pengumuman", img: "/icons/megaphone.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/guru", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/guru/tugas", label: "Tugas", icon: "task" },
+    { href: "/dashboard/guru/nilai", label: "Penilaian", icon: "check" },
+    { href: "/dashboard/guru/siswa", label: "Siswa", icon: "users" },
+    { href: "/dashboard/guru/jadwal", label: "Jadwal", icon: "calendar" },
+    { href: "/dashboard/guru/pengumuman", label: "Pengumuman", icon: "megaphone" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
   SISWA: [
-    { href: "/dashboard/siswa", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/siswa/tugas", label: "Tugas Saya", img: "/icons/task.svg" },
-    { href: "/dashboard/siswa/nilai", label: "Nilai Saya", img: "/icons/graduation.svg" },
-    { href: "/dashboard/siswa/jadwal", label: "Jadwal", img: "/icons/calendar.svg" },
-    { href: "/dashboard/siswa/pengumuman", label: "Pengumuman", img: "/icons/megaphone.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/siswa", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/siswa/tugas", label: "Tugas Saya", icon: "task" },
+    { href: "/dashboard/siswa/nilai", label: "Nilai Saya", icon: "graduation" },
+    { href: "/dashboard/siswa/jadwal", label: "Jadwal", icon: "calendar" },
+    { href: "/dashboard/siswa/pengumuman", label: "Pengumuman", icon: "megaphone" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
   KEPSEK: [
-    { href: "/dashboard/kepsek", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/kepsek/siswa", label: "Data Siswa", img: "/icons/users.svg" },
-    { href: "/dashboard/kepsek/nilai", label: "Rekap Nilai", img: "/icons/chart.svg" },
-    { href: "/dashboard/kepsek/jadwal", label: "Jadwal", img: "/icons/calendar.svg" },
-    { href: "/dashboard/kepsek/pengumuman", label: "Pengumuman", img: "/icons/megaphone.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/kepsek", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/kepsek/siswa", label: "Data Siswa", icon: "users" },
+    { href: "/dashboard/kepsek/nilai", label: "Rekap Nilai", icon: "chart" },
+    { href: "/dashboard/kepsek/jadwal", label: "Jadwal", icon: "calendar" },
+    { href: "/dashboard/kepsek/pengumuman", label: "Pengumuman", icon: "megaphone" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
   KURIKULUM: [
-    { href: "/dashboard/kurikulum", label: "Ringkasan", img: "/icons/grid.svg" },
-    { href: "/dashboard/kurikulum/kelas", label: "Kelas", img: "/icons/school.svg" },
-    { href: "/dashboard/kurikulum/mapel", label: "Mata Pelajaran", img: "/icons/book.svg" },
-    { href: "/dashboard/kurikulum/jadwal", label: "Jadwal", img: "/icons/calendar.svg" },
-    { href: "/dashboard/kurikulum/siswa", label: "Data Siswa", img: "/icons/users.svg" },
-    { href: "/dashboard/kurikulum/pengumuman", label: "Pengumuman", img: "/icons/megaphone.svg" },
-    { href: "/dashboard/profil", label: "Profil", img: "/icons/user.svg" },
+    { href: "/dashboard/kurikulum", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/kurikulum/kelas", label: "Kelas", icon: "school" },
+    { href: "/dashboard/kurikulum/mapel", label: "Mata Pelajaran", icon: "book" },
+    { href: "/dashboard/kurikulum/jadwal", label: "Jadwal", icon: "calendar" },
+    { href: "/dashboard/kurikulum/siswa", label: "Data Siswa", icon: "users" },
+    { href: "/dashboard/kurikulum/pengumuman", label: "Pengumuman", icon: "megaphone" },
+    { href: "/dashboard/profil", label: "Profil", icon: "user" },
   ],
 };
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const session = await requireSession();
   const role = session.role;
-  const base = `/dashboard/${role.toLowerCase()}`;
+  const items = NAV[role];
 
   return (
-    <div className="flex min-h-screen bg-void">
-      <aside className="hairline-top hidden w-64 shrink-0 flex-col border-r border-white/10 bg-mid/60 md:flex">
-        <div className="border-b border-white/10 px-5 py-4">
-          <p className="text-base font-bold text-white">LMS Syahrudin</p>
-          <span
-            className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${ROLE_COLOR[role]}`}
-          >
-            {ROLE_LABEL[role]}
-          </span>
+    <div className="flex min-h-screen bg-[#0b0f14]">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-[#11161d] md:flex">
+        <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="Logo Sekolah"
+            className="h-9 w-9 shrink-0 rounded-lg border border-slate-700 bg-white/95 object-contain p-0.5"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-100">LMS Syahrudin</p>
+            <p className="text-[11px] text-slate-400">Portal {ROLE_LABEL[role]}</p>
+          </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
-          {NAV[role].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-teal-200 transition hover:bg-brand/15 hover:text-brand-pale"
-            >
-              <span aria-hidden className="inline-block h-5 w-5 overflow-hidden grayscale-[0.35]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.img}
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="h-full w-full object-contain"
-                />
-              </span>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <SidebarNav items={items} />
 
-        <div className="border-t border-white/10 p-3">
-          <p className="mb-2 px-1 text-xs text-soft/80">
-            Masuk sebagai <span className="font-medium text-white">{session.name}</span>
-          </p>
+        <div className="border-t border-slate-800 p-3.5">
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-slate-200">{session.name}</p>
+              <p className="truncate text-[11px] text-slate-400">{session.email}</p>
+            </div>
+          </div>
           <LogoutButton />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-white/10 bg-mid/60 px-5 py-3.5">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{session.name}</p>
-            <p className="truncate text-xs text-soft/80">{session.email}</p>
+        <header className="flex items-center justify-between border-b border-slate-800 bg-[#11161d] px-5 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Logo"
+              className="h-7 w-7 shrink-0 rounded-md bg-white/95 object-contain p-0.5 md:hidden"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-100">{session.name}</p>
+              <p className="truncate text-xs text-slate-400">{session.email}</p>
+            </div>
           </div>
-          <span
-            className={`ml-3 shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${ROLE_COLOR[role]}`}
-          >
-            {ROLE_LABEL[role]}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium ${ROLE_COLOR[role]}`}
+            >
+              {ROLE_LABEL[role]}
+            </span>
+            <div className="md:hidden">
+              <LogoutButton compact />
+            </div>
+          </div>
         </header>
 
-        <nav className="flex gap-2 overflow-x-auto border-b border-white/10 bg-mid/60 px-4 py-2 md:hidden">
-          {NAV[role].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs text-teal-200"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <MobileNav items={items} />
 
-        <main className="min-w-0 flex-1 p-5">
-          <div className="mx-auto max-w-6xl space-y-5">
-            <p className="hidden">{base}</p>
-            {children}
-          </div>
+        <main className="min-w-0 flex-1 p-5 sm:p-6">
+          <div className="mx-auto max-w-6xl space-y-5">{children}</div>
         </main>
       </div>
     </div>

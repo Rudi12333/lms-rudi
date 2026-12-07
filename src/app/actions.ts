@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
@@ -19,8 +20,23 @@ function str(data: FormData, key: string) {
 
 function num(data: FormData, key: string) {
   const v = str(data, key);
+  if (!v) return NaN;
   const n = Number(v);
   return Number.isFinite(n) ? n : NaN;
+}
+
+async function resolveTarget(fallback: string, allowed: string[]) {
+  const h = await headers();
+  const ref = h.get("referer");
+  if (ref) {
+    try {
+      const path = new URL(ref).pathname;
+      if (allowed.includes(path)) return path;
+    } catch {
+      // Abaikan referer yang tidak valid
+    }
+  }
+  return fallback;
 }
 
 function revAll() {
@@ -81,7 +97,12 @@ export async function createUser(formData: FormData) {
 export async function toggleUserStatus(formData: FormData) {
   const session = await requireRole("ADMIN");
   const id = str(formData, "id");
-  if (!id || id === session.userId) redirect("/dashboard/admin/pengguna");
+  if (!id) redirect("/dashboard/admin/pengguna");
+  if (id === session.userId) {
+    redirect(
+      "/dashboard/admin/pengguna?error=Tidak+bisa+menonaktifkan+akun+sendiri",
+    );
+  }
 
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) redirect("/dashboard/admin/pengguna?error=User+tidak+ditemukan");
@@ -92,6 +113,9 @@ export async function toggleUserStatus(formData: FormData) {
   });
   revalidatePath("/dashboard/admin/pengguna");
   revAll();
+  redirect(
+    `/dashboard/admin/pengguna?sukses=${encodeURIComponent(user.isActive ? "Akun dinonaktifkan" : "Akun diaktifkan")}`,
+  );
 }
 
 export async function deleteUser(formData: FormData) {
@@ -103,19 +127,42 @@ export async function deleteUser(formData: FormData) {
     );
   }
 
-  // Relasi guru ke Tugas/Jadwal/Nilai memakai onDelete: Cascade, sehingga menghapus
-  // guru akan ikut menghapus tugas, pengumpulan siswa, jadwal, dan nilai miliknya.
-  // Untuk akun yang sudah punya data akademik, arahkan admin untuk menonaktifkan saja.
-  const [tugas, jadwal, nilai] = await Promise.all([
-    prisma.tugas.count({ where: { guruId: id } }),
-    prisma.jadwal.count({ where: { guruId: id } }),
-    prisma.nilai.count({ where: { guruId: id } }),
-  ]);
-  if (tugas + jadwal + nilai > 0) {
+  // Relasi ke Tugas/Jadwal/Nilai/Pengumpulan memakai onDelete: Cascade, dan di MongoDB
+  // relasi anak perlu dijaga agar tidak meninggalkan referensi yatim. Untuk akun yang
+  // sudah memiliki data akademik, arahkan admin untuk menonaktifkan saja.
+  const [tugas, jadwal, nilaiGuru, nilaiSiswa, pengumpulan, mapel, pengumuman] =
+    await Promise.all([
+      prisma.tugas.count({ where: { guruId: id } }),
+      prisma.jadwal.count({ where: { guruId: id } }),
+      prisma.nilai.count({ where: { guruId: id } }),
+      prisma.nilai.count({ where: { siswaId: id } }),
+      prisma.pengumpulan.count({ where: { siswaId: id } }),
+      prisma.mapel.count({ where: { guruId: id } }),
+      prisma.pengumuman.count({ where: { authorId: id } }),
+    ]);
+  if (
+    tugas +
+      jadwal +
+      nilaiGuru +
+      nilaiSiswa +
+      pengumpulan +
+      mapel +
+      pengumuman >
+    0
+  ) {
     redirect(
       "/dashboard/admin/pengguna?error=Akun+ini+memiliki+data+akademik.+Nonaktifkan+akun,+jangan+dihapus",
     );
   }
+
+  await Promise.all([
+    prisma.kelasSiswa.deleteMany({ where: { siswaId: id } }),
+    prisma.kelasGuru.deleteMany({ where: { guruId: id } }),
+    prisma.kelas.updateMany({
+      where: { waliKelasId: id },
+      data: { waliKelasId: null },
+    }),
+  ]);
 
   await prisma.user.delete({ where: { id } }).catch(() => {
     redirect("/dashboard/admin/pengguna?error=Gagal+menghapus+user");
@@ -136,6 +183,10 @@ const kelasSchema = z.object({
 
 export async function createKelas(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
+  const target = await resolveTarget("/dashboard/kurikulum/kelas", [
+    "/dashboard/kurikulum/kelas",
+    "/dashboard/admin/kelas",
+  ]);
 
   const parsed = kelasSchema.safeParse({
     name: str(formData, "name"),
@@ -147,7 +198,7 @@ export async function createKelas(formData: FormData) {
 
   if (!parsed.success) {
     redirect(
-      `/dashboard/kurikulum/kelas?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
+      `${target}?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
     );
   }
 
@@ -155,21 +206,21 @@ export async function createKelas(formData: FormData) {
   if (waliId) {
     const wali = await prisma.user.findUnique({ where: { id: waliId } });
     if (!wali || wali.role !== "GURU") {
-      redirect("/dashboard/kurikulum/kelas?error=Wali+kelas+harus+berrole+guru");
+      redirect(`${target}?error=Wali+kelas+harus+berrole+guru`);
     }
   }
 
   const bentrok = await prisma.kelas.findUnique({
     where: { name: parsed.data.name },
   });
-  if (bentrok) redirect("/dashboard/kurikulum/kelas?error=Nama+kelas+sudah+ada");
+  if (bentrok) redirect(`${target}?error=Nama+kelas+sudah+ada`);
 
   await prisma.kelas.create({ data: parsed.data });
 
   revalidatePath("/dashboard/kurikulum/kelas");
   revalidatePath("/dashboard/admin/kelas");
   revAll();
-  redirect("/dashboard/kurikulum/kelas?sukses=Kelas+ditambahkan");
+  redirect(`${target}?sukses=Kelas+ditambahkan`);
 }
 
 const mapelSchema = z.object({
@@ -181,6 +232,10 @@ const mapelSchema = z.object({
 
 export async function createMapel(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
+  const target = await resolveTarget("/dashboard/kurikulum/mapel", [
+    "/dashboard/kurikulum/mapel",
+    "/dashboard/admin/mapel",
+  ]);
 
   const parsed = mapelSchema.safeParse({
     kode: str(formData, "kode").toUpperCase(),
@@ -191,60 +246,62 @@ export async function createMapel(formData: FormData) {
 
   if (!parsed.success) {
     redirect(
-      `/dashboard/kurikulum/mapel?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
+      `${target}?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
     );
   }
 
   const kelas = await prisma.kelas.findUnique({
     where: { id: parsed.data.kelasId },
   });
-  if (!kelas)
-    redirect("/dashboard/kurikulum/mapel?error=Kelas+tidak+ditemukan");
+  if (!kelas) redirect(`${target}?error=Kelas+tidak+ditemukan`);
 
   if (parsed.data.guruId) {
     const guru = await prisma.user.findUnique({
       where: { id: parsed.data.guruId },
     });
     if (!guru || guru.role !== "GURU") {
-      redirect("/dashboard/kurikulum/mapel?error=Guru+tidak+valid");
+      redirect(`${target}?error=Guru+tidak+valid`);
     }
   }
 
   const bentrok = await prisma.mapel.findUnique({
     where: { kode: parsed.data.kode },
   });
-  if (bentrok)
-    redirect("/dashboard/kurikulum/mapel?error=Kode+mapel+sudah+ada");
+  if (bentrok) redirect(`${target}?error=Kode+mapel+sudah+ada`);
 
   await prisma.mapel.create({ data: parsed.data });
 
   revalidatePath("/dashboard/kurikulum/mapel");
   revalidatePath("/dashboard/admin/mapel");
   revAll();
-  redirect("/dashboard/kurikulum/mapel?sukses=Mata+pelajaran+ditambahkan");
+  redirect(`${target}?sukses=Mata+pelajaran+ditambahkan`);
 }
 
 export async function assignMapelGuru(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
+  const target = await resolveTarget("/dashboard/kurikulum/mapel", [
+    "/dashboard/kurikulum/mapel",
+    "/dashboard/admin/mapel",
+  ]);
   const mapelId = str(formData, "mapelId");
   const guruId = str(formData, "guruId") || null;
 
   if (guruId) {
     const guru = await prisma.user.findUnique({ where: { id: guruId } });
     if (!guru || guru.role !== "GURU") {
-      redirect("/dashboard/kurikulum/mapel?error=Guru+tidak+valid");
+      redirect(`${target}?error=Guru+tidak+valid`);
     }
   }
 
   const mapel = await prisma.mapel.findUnique({ where: { id: mapelId } });
-  if (!mapel)
-    redirect("/dashboard/kurikulum/mapel?error=Mapel+tidak+ditemukan");
+  if (!mapel) redirect(`${target}?error=Mapel+tidak+ditemukan`);
 
   await prisma.mapel.update({ where: { id: mapelId }, data: { guruId } });
 
   revalidatePath("/dashboard/kurikulum/mapel");
   revalidatePath("/dashboard/admin/mapel");
   revAll();
+  redirect(`${target}?sukses=Guru+pengampu+diperbarui`);
 }
 
 const jadwalSchema = z
@@ -275,7 +332,10 @@ export async function createJadwal(formData: FormData) {
     ruangan: str(formData, "ruangan") || undefined,
   });
 
-  const target = "/dashboard/kurikulum/jadwal";
+  const target = await resolveTarget("/dashboard/kurikulum/jadwal", [
+    "/dashboard/kurikulum/jadwal",
+    "/dashboard/admin/jadwal",
+  ]);
   if (!parsed.success) {
     redirect(
       `${target}?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
@@ -324,13 +384,21 @@ export async function createJadwal(formData: FormData) {
 
 export async function deleteJadwal(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
+  const target = await resolveTarget("/dashboard/kurikulum/jadwal", [
+    "/dashboard/kurikulum/jadwal",
+    "/dashboard/admin/jadwal",
+  ]);
   const id = str(formData, "id");
-  if (id) await prisma.jadwal.delete({ where: { id } }).catch(() => {});
+  if (!id) redirect(target);
+  await prisma.jadwal.delete({ where: { id } }).catch(() => {});
 
   revalidatePath("/dashboard/kurikulum/jadwal");
+  revalidatePath("/dashboard/admin/jadwal");
   revalidatePath("/dashboard/guru/jadwal");
   revalidatePath("/dashboard/siswa/jadwal");
+  revalidatePath("/dashboard/kepsek/jadwal");
   revAll();
+  redirect(`${target}?sukses=Jadwal+dihapus`);
 }
 
 const pengumumanSchema = z.object({
@@ -341,6 +409,13 @@ const pengumumanSchema = z.object({
 
 export async function createPengumuman(formData: FormData) {
   const session = await requireRole("ADMIN", "GURU", "KEPSEK", "KURIKULUM");
+  const fallback = `/dashboard/${session.role.toLowerCase()}/pengumuman`;
+  const target = await resolveTarget(fallback, [
+    "/dashboard/admin/pengumuman",
+    "/dashboard/guru/pengumuman",
+    "/dashboard/kepsek/pengumuman",
+    "/dashboard/kurikulum/pengumuman",
+  ]);
 
   const parsed = pengumumanSchema.safeParse({
     judul: str(formData, "judul"),
@@ -350,7 +425,7 @@ export async function createPengumuman(formData: FormData) {
 
   if (!parsed.success) {
     redirect(
-      `/dashboard/${session.role.toLowerCase()}/pengumuman?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
+      `${target}?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Data tidak valid")}`,
     );
   }
 
@@ -368,35 +443,54 @@ export async function createPengumuman(formData: FormData) {
     },
   });
 
-  revalidatePath(`/dashboard/${session.role.toLowerCase()}/pengumuman`);
+  revalidatePath(target);
+  revalidatePath("/dashboard/admin/pengumuman");
+  revalidatePath("/dashboard/guru/pengumuman");
+  revalidatePath("/dashboard/kepsek/pengumuman");
+  revalidatePath("/dashboard/kurikulum/pengumuman");
+  revalidatePath("/dashboard/siswa/pengumuman");
   revAll();
-  redirect(
-    `/dashboard/${session.role.toLowerCase()}/pengumuman?sukses=Pengumuman+terbit`,
-  );
+  redirect(`${target}?sukses=Pengumuman+terbit`);
 }
 
 export async function deletePengumuman(formData: FormData) {
   const session = await requireRole("ADMIN", "KEPSEK", "KURIKULUM", "GURU");
+  const fallback = `/dashboard/${session.role.toLowerCase()}/pengumuman`;
+  const target = await resolveTarget(fallback, [
+    "/dashboard/admin/pengumuman",
+    "/dashboard/guru/pengumuman",
+    "/dashboard/kepsek/pengumuman",
+    "/dashboard/kurikulum/pengumuman",
+  ]);
   const id = str(formData, "id");
-  if (!id) redirect("/dashboard");
+  if (!id) redirect(target);
 
   const pengumuman = await prisma.pengumuman.findUnique({ where: { id } });
-  if (!pengumuman) redirect("/dashboard");
+  if (!pengumuman) redirect(`${target}?error=Pengumuman+tidak+ditemukan`);
   if (session.role !== "ADMIN" && pengumuman.authorId !== session.userId) {
     redirect(
-      `/dashboard/${session.role.toLowerCase()}/pengumuman?error=Anda+tidak+boleh+menghapus+milik+orang+lain`,
+      `${target}?error=Anda+tidak+boleh+menghapus+milik+orang+lain`,
     );
   }
 
   await prisma.pengumuman.delete({ where: { id } });
 
-  revalidatePath(`/dashboard/${session.role.toLowerCase()}/pengumuman`);
+  revalidatePath(target);
+  revalidatePath("/dashboard/admin/pengumuman");
+  revalidatePath("/dashboard/guru/pengumuman");
+  revalidatePath("/dashboard/kepsek/pengumuman");
+  revalidatePath("/dashboard/kurikulum/pengumuman");
+  revalidatePath("/dashboard/siswa/pengumuman");
   revAll();
+  redirect(`${target}?sukses=Pengumuman+dihapus`);
 }
 
 export async function enrollSiswa(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
-  const target = "/dashboard/kurikulum/kelas";
+  const target = await resolveTarget("/dashboard/kurikulum/kelas", [
+    "/dashboard/kurikulum/kelas",
+    "/dashboard/admin/kelas",
+  ]);
   const kelasId = str(formData, "kelasId");
   const siswaId = str(formData, "siswaId");
 
@@ -436,7 +530,10 @@ export async function enrollSiswa(formData: FormData) {
 
 export async function unenrollSiswa(formData: FormData) {
   await requireRole("ADMIN", "KURIKULUM");
-  const target = "/dashboard/kurikulum/kelas";
+  const target = await resolveTarget("/dashboard/kurikulum/kelas", [
+    "/dashboard/kurikulum/kelas",
+    "/dashboard/admin/kelas",
+  ]);
   const id = str(formData, "id");
   if (!id) redirect(target);
 
@@ -501,7 +598,9 @@ export async function createTugas(formData: FormData) {
   });
 
   revalidatePath(target);
+  revalidatePath("/dashboard/guru/siswa");
   revalidatePath("/dashboard/siswa/tugas");
+  revalidatePath("/dashboard/siswa");
   revAll();
   redirect(`${target}?sukses=Tugas+dibuat`);
 }
@@ -519,9 +618,14 @@ export async function deleteTugas(formData: FormData) {
     );
   }
 
+  await prisma.pengumpulan.deleteMany({ where: { tugasId: id } });
   await prisma.tugas.delete({ where: { id } });
   revalidatePath("/dashboard/guru/tugas");
+  revalidatePath("/dashboard/guru/siswa");
+  revalidatePath("/dashboard/siswa/tugas");
+  revalidatePath("/dashboard/siswa");
   revAll();
+  redirect("/dashboard/guru/tugas?sukses=Tugas+dihapus");
 }
 
 export async function nilaiiTugas(formData: FormData) {
@@ -537,7 +641,7 @@ export async function nilaiiTugas(formData: FormData) {
 
   const pengumpulan = await prisma.pengumpulan.findUnique({ where: { id } });
   if (!pengumpulan)
-    redirect("/dashboard/guru/tugas?error=Data+Tidak+ditemukan");
+    redirect("/dashboard/guru/tugas?error=Data+tidak+ditemukan");
 
   const tugas = await prisma.tugas.findUnique({
     where: { id: pengumpulan.tugasId },
@@ -552,9 +656,15 @@ export async function nilaiiTugas(formData: FormData) {
   });
 
   revalidatePath("/dashboard/guru/tugas");
+  revalidatePath("/dashboard/guru/siswa");
+  revalidatePath("/dashboard/siswa/tugas");
+  revalidatePath("/dashboard/siswa/nilai");
   revalidatePath("/dashboard/siswa");
   revAll();
+  redirect("/dashboard/guru/tugas?sukses=Nilai+tugas+disimpan");
 }
+
+export const nilaiTugas = nilaiiTugas;
 
 const SEMESTER = ["Ganjil", "Genap"] as const;
 

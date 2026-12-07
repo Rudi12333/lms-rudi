@@ -22,11 +22,11 @@ export default async function KepsekNilaiPage() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <StatCard label="Jumlah Data Nilai" value={jumlah} tone="violet" />
-        <StatCard label="Rata-rata" value={r ? r.toFixed(1) : "-"} tone="emerald" />
+        <StatCard label="Rata-rata" value={r !== null ? r.toFixed(1) : "-"} tone="emerald" />
         <StatCard
           label="Predikat Rata-rata"
-          value={r ? (r >= 80 ? "Baik" : r >= 70 ? "Cukup" : "Perlu Bimbingan") : "-"}
-          tone={r && r >= 80 ? "emerald" : "amber"}
+          value={r !== null ? (r >= 80 ? "Baik" : r >= 70 ? "Cukup" : "Perlu Bimbingan") : "-"}
+          tone={r !== null && r >= 80 ? "emerald" : "amber"}
         />
       </div>
 

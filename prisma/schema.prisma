@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "mongodb"
-  url      = env("MongoDB_URI")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 // Role disimpan sebagai String
@@ -12,7 +12,7 @@ datasource db {
 
 /// Paket subscription platform (mis. Free, Basic, Pro, Enterprise).
 model Paket {
-  id          String   @id @default(cuid()) @map("_id")
+  id          String   @id @default(cuid())
   nama        String   @unique
   harga       Float    @default(0) // harga bulanan dalam Rupiah
   maxSekolah  Int      @default(1)
@@ -26,7 +26,7 @@ model Paket {
 
 /// Sekolah pelanggan platform LMS.
 model Sekolah {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   nama      String   @unique
   npsn      String?
   alamat    String?
@@ -41,7 +41,7 @@ model Sekolah {
 
 /// Catatan aktivitas penting yang terjadi di platform (audit log).
 model ActivityLog {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   actor     String // nama pelaku
   actorRole String // role pelaku, mis. OKUS / ADMIN
   aksi      String // mis. "create_user"
@@ -53,13 +53,13 @@ model ActivityLog {
 
 /// Pengaturan global platform (key-value).
 model PlatformSetting {
-  key       String   @id @map("_id")
+  key       String   @id
   value     String
   updatedAt DateTime @updatedAt
 }
 
 model User {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   email     String   @unique
   password  String
   name      String
@@ -82,7 +82,7 @@ model User {
 }
 
 model Kelas {
-  id          String   @id @default(cuid()) @map("_id")
+  id          String   @id @default(cuid())
   name        String   @unique
   tingkat     String
   jurusan     String?
@@ -99,7 +99,7 @@ model Kelas {
 }
 
 model KelasSiswa {
-  id      String @id @default(cuid()) @map("_id")
+  id      String @id @default(cuid())
   kelasId String
   siswaId String
 
@@ -112,7 +112,7 @@ model KelasSiswa {
 /// Guru pengampu yang mengajar di sebuah kelas.
 /// Dipakai admin untuk mengatur siapa saja guru yang mengajar di tiap kelas.
 model KelasGuru {
-  id      String @id @default(cuid()) @map("_id")
+  id      String @id @default(cuid())
   kelasId String
   guruId  String
 
@@ -124,7 +124,7 @@ model KelasGuru {
 }
 
 model Mapel {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   kode      String   @unique
   nama      String
   kelasId   String
@@ -140,7 +140,7 @@ model Mapel {
 }
 
 model Tugas {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   judul     String
   deskripsi String
   mapelId   String
@@ -159,7 +159,7 @@ model Tugas {
 }
 
 model Pengumpulan {
-  id          String   @id @default(cuid()) @map("_id")
+  id          String   @id @default(cuid())
   tugasId     String
   siswaId     String
   catatan     String? // catatan dari siswa saat mengumpulkan
@@ -178,7 +178,7 @@ model Pengumpulan {
 }
 
 model Nilai {
-  id         String   @id @default(cuid()) @map("_id")
+  id         String   @id @default(cuid())
   siswaId    String
   guruId     String
   mapel      String
@@ -196,7 +196,7 @@ model Nilai {
 }
 
 model Jadwal {
-  id         String   @id @default(cuid()) @map("_id")
+  id         String   @id @default(cuid())
   hari       String
   jamMulai   String
   jamSelesai String
@@ -214,7 +214,7 @@ model Jadwal {
 }
 
 model Pengumuman {
-  id        String   @id @default(cuid()) @map("_id")
+  id        String   @id @default(cuid())
   judul     String
   isi       String
   authorId  String

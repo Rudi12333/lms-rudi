@@ -36,14 +36,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(ROLE_HOME[session.role], request.url));
   }
 
-  // Admin boleh akses semua dashboard, selain itu sesuai prefix role-nya.
+  // Admin boleh akses semua dashboard, halaman profil boleh diakses semua role,
+  // selain itu sesuai prefix role-nya.
   const prefix = `/dashboard/${session.role.toLowerCase()}`;
   const isOwnDashboard =
     pathname === prefix || pathname.startsWith(`${prefix}/`);
+  const isSharedProfil =
+    pathname === "/dashboard/profil" ||
+    pathname.startsWith("/dashboard/profil/");
 
   if (
     pathname.startsWith("/dashboard") &&
     !isOwnDashboard &&
+    !isSharedProfil &&
     session.role !== "ADMIN"
   ) {
     return NextResponse.redirect(new URL(ROLE_HOME[session.role], request.url));

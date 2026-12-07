@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     ".kilo/**",
     "qa-*.mjs",
     "qa-*.cjs",
+    "fix-mojibake.cjs",
     ".qa/**",
     "dev-*.log",
   ]),

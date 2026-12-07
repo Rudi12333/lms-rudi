@@ -35,7 +35,7 @@ export default async function KurikulumPengumumanPage(props: { searchParams: Sea
               rows={4}
               required
               placeholder="Tulis isi pengumuman..."
-              className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20"
             />
           </div>
           <FormSelect

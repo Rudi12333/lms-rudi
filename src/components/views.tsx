@@ -41,24 +41,28 @@ export async function JadwalTable({
     <div className="space-y-5">
       {grouped.map((g) => (
         <div key={g.hari}>
-          <h3 className="mb-2 text-sm font-semibold text-teal-100">{g.hari}</h3>
+          <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+            {g.hari}
+          </h3>
           <ul className="space-y-2">
             {g.items.map((j) => (
               <li
                 key={j.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#11161d] px-3.5 py-2.5"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">
-                    {j.mapel} — {j.kelas.name}
+                  <p className="truncate text-sm font-medium text-slate-100">
+                    {j.mapel} <span className="text-slate-500">·</span> {j.kelas.name}
                   </p>
-                  <p className="text-xs text-teal-300/80">
-                    {j.guru.name} • {j.ruangan ?? "Tanpa ruangan"}
+                  <p className="text-xs text-slate-400">
+                    {j.guru.name} · {j.ruangan ?? "Tanpa ruangan"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge tone="blue">
-                    {j.jamMulai}-{j.jamSelesai}
+                    <span className="tabular-nums">
+                      {j.jamMulai}–{j.jamSelesai}
+                    </span>
                   </Badge>
                 </div>
               </li>
@@ -79,8 +83,21 @@ export async function PengumumanList({
   userId: string;
   canDelete: boolean;
 }) {
+  const where: Prisma.PengumumanWhereInput =
+    role === "ADMIN"
+      ? {}
+      : role === "SISWA"
+        ? { OR: [{ audience: "SEMUA" }, { audience: "SISWA" }] }
+        : {
+            OR: [
+              { audience: "SEMUA" },
+              { audience: role },
+              { authorId: userId },
+            ],
+          };
+
   const list = await prisma.pengumuman.findMany({
-    where: { OR: [{ audience: "SEMUA" }, { audience: role }] },
+    where,
     include: { author: true },
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -91,13 +108,18 @@ export async function PengumumanList({
   return (
     <ul className="space-y-3">
       {list.map((p) => (
-        <li key={p.id} className="rounded-lg border border-white/10 p-4">
+        <li
+          key={p.id}
+          className="rounded-lg border border-slate-800 bg-[#11161d] p-4"
+        >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-white">{p.judul}</p>
-              <p className="mt-1 text-sm whitespace-pre-line text-teal-200">{p.isi}</p>
-              <p className="mt-2 text-xs text-teal-300/70">
-                {p.author.name} •{" "}
+              <p className="text-sm font-semibold text-slate-100">{p.judul}</p>
+              <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-slate-300">
+                {p.isi}
+              </p>
+              <p className="mt-2.5 text-xs text-slate-400">
+                {p.author.name} ·{" "}
                 {p.createdAt.toLocaleDateString("id-ID", {
                   day: "numeric",
                   month: "long",
@@ -109,7 +131,7 @@ export async function PengumumanList({
               <Badge tone={p.audience === "SEMUA" ? "slate" : "blue"}>
                 {p.audience === "SEMUA" ? "Semua" : p.audience}
               </Badge>
-              {canDelete && p.authorId === userId ? (
+              {canDelete && (role === "ADMIN" || p.authorId === userId) ? (
                 <form action={deletePengumuman}>
                   <input type="hidden" name="id" value={p.id} />
                   <button

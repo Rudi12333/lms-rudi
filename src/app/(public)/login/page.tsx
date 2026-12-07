@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getActiveSession } from "@/lib/auth";
 import { ROLE_HOME } from "@/lib/constants";
 import { LoginStaff } from "./login-layouts";
 
 export default async function LoginPage() {
-  const session = await getSession();
+  const session = await getActiveSession();
   if (session) redirect(ROLE_HOME[session.role]);
 
   return (

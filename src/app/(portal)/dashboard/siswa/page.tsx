@@ -62,7 +62,7 @@ export default async function SiswaDashboard() {
         <StatCard label="Belum Dikumpulkan" value={belumDikumpulkan} tone="rose" />
         <StatCard
           label="Rata-rata Nilai"
-          value={rata ? rata.toFixed(1) : "-"}
+          value={rata !== null ? rata.toFixed(1) : "-"}
           tone="emerald"
         />
       </div>
@@ -172,7 +172,7 @@ export default async function SiswaDashboard() {
                     )}
                   </div>
                   <p className="text-xs text-teal-300/80">
-                    {p.tugas.mapel.nama} • dikumpulkan {formatDate(p.createdAt)}
+                    {p.tugas.mapel.nama} • dikumpulkan {formatDate(p.submittedAt)}
                   </p>
                 </li>
               ))}

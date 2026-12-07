@@ -8,7 +8,7 @@ import { pick, type SearchParams } from "@/lib/params";
 const SEMESTER = ["Ganjil", "Genap"] as const;
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light";
+  "w-full rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-white outline-none focus:border-brand-light";
 
 export default async function GuruNilaiPage(props: { searchParams: SearchParams }) {
   const session = await requireRole("GURU");
@@ -29,9 +29,12 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
   const namaMapel = [...new Set(mapel.map((m) => m.nama))];
   const siswaIds = [...new Set(mapel.flatMap((m) => m.kelas.anggota.map((a) => a.siswaId)))];
 
-  const nilai = await prisma.nilai.findMany({
-    where: { siswaId: { in: siswaIds }, mapel: { in: namaMapel } },
-  });
+  const nilai =
+    siswaIds.length > 0 && namaMapel.length > 0
+      ? await prisma.nilai.findMany({
+          where: { siswaId: { in: siswaIds }, mapel: { in: namaMapel } },
+        })
+      : [];
 
   return (
     <>
@@ -88,7 +91,7 @@ export default async function GuruNilaiPage(props: { searchParams: SearchParams 
                                   aria-label={`Hapus nilai ${n.semester} ${siswa.name}`}
                                   className="ml-1 text-xs text-coral-500 hover:text-coral-300"
                                 >
-                                  âœ•
+                                  ✕
                                 </button>
                               </form>
                             ))

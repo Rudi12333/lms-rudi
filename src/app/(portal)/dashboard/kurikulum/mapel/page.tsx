@@ -91,7 +91,7 @@ export default async function KurikulumMapelPage(props: { searchParams: SearchPa
                       id={`guru-${m.id}`}
                       name="guruId"
                       defaultValue={m.guruId ?? ""}
-                      className="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs outline-none focus:border-brand-light"
+                      className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-white outline-none focus:border-brand-light"
                     >
                       {guruOptions.map((o) => (
                         <option key={o.value || "kosong"} value={o.value}>

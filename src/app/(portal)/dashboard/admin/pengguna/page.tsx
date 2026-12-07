@@ -34,7 +34,10 @@ export default async function PenggunaPage(props: { searchParams: SearchParams }
           <FormSelect
             label="Role"
             name="role"
-            options={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+            options={ROLES.filter((r) => r !== "OKUS").map((r) => ({
+              value: r,
+              label: ROLE_LABEL[r],
+            }))}
           />
           <div className="sm:col-span-2">
             <SubmitButton label="Simpan Pengguna" />

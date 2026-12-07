@@ -12,8 +12,8 @@ export type OpsiKelas = {
 
 /**
  * "Tingkat" dan "Jurusan" digabung menjadi satu pilihan kelas, karena
- * combination keduanya itulah yang benar-benar menentukan kelas dan anggota
- * siswanya. DÃ©mo ini melanjutkan ke form kredensial di atas.
+ * kombinasi keduanya itulah yang benar-benar menentukan kelas dan anggota
+ * siswanya. Demo ini melanjutkan ke form kredensial di atas.
  */
 export default function LoginSiswa({
   kelas,
@@ -105,7 +105,7 @@ export default function LoginSiswa({
                         Belum ada siswa di kelas ini.
                       </p>
                     ) : (
-                      <div className="mt-2 flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-1.5">
                         {k.siswa.map((s) => (
                           <button
                             key={s.email}

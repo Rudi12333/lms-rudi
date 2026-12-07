@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getActiveSession } from "@/lib/auth";
 import { ROLE_HOME } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 
@@ -88,7 +88,7 @@ async function getStatistik() {
 
 export default async function LandingPage() {
   // Sudah login -> langsung ke dashboard, landing hanya untuk tamu.
-  const session = await getSession();
+  const session = await getActiveSession();
   if (session) redirect(ROLE_HOME[session.role]);
 
   const stat = await getStatistik();

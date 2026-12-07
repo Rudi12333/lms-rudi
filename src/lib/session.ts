@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import type { Role } from "./constants";
+import { isRole } from "./constants";
 
 const DEV_SECRET = "lms-syahrudin-dev-secret-minimal-32-chars";
 const COOKIE_NAME = "lms_session";
@@ -52,10 +53,12 @@ export async function readToken(
   try {
     const { payload } = await jwtVerify(token, getKey());
     const { userId, role, name, email } = payload as Record<string, unknown>;
-    if (typeof userId !== "string" || typeof role !== "string") return null;
+    if (typeof userId !== "string" || typeof role !== "string" || !isRole(role)) {
+      return null;
+    }
     return {
       userId,
-      role: role as Role,
+      role,
       name: typeof name === "string" ? name : "",
       email: typeof email === "string" ? email : "",
     };

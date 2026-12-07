@@ -1,8 +1,8 @@
-﻿﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 
-export default function LogoutButton() {
+export default function LogoutButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
 
   async function handleLogout() {
@@ -15,7 +15,11 @@ export default function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-teal-200 transition hover:border-coral-500/40 hover:bg-coral-500/10 hover:text-coral-300"
+      className={
+        compact
+          ? "rounded-md border border-slate-700 bg-[#161c24] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-rose-700 hover:bg-rose-950/60 hover:text-rose-200"
+          : "w-full rounded-lg border border-slate-700 bg-[#161c24] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-rose-700 hover:bg-rose-950/60 hover:text-rose-200"
+      }
     >
       Keluar
     </button>

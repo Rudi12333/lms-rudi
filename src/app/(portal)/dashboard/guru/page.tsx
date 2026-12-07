@@ -26,6 +26,7 @@ export default async function GuruDashboard() {
     }),
   ]);
 
+  const totalSiswa = new Set(siswaIds.map((s) => s.siswaId)).size;
   const hariIni = new Date().toLocaleDateString("id-ID", { weekday: "long" });
 
   return (
@@ -37,7 +38,7 @@ export default async function GuruDashboard() {
         <StatCard label="Mata Pelajaran" value={mapel.length} tone="emerald" />
         <StatCard label="Tugas Dibuat" value={tugas.length} tone="blue" />
         <StatCard label="Total Pengumpulan" value={pengumpulan} tone="amber" />
-        <StatCard label="Siswa Diajar" value={siswaIds.length} tone="violet" />
+        <StatCard label="Siswa Diajar" value={totalSiswa} tone="violet" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

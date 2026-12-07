@@ -34,7 +34,20 @@ export async function POST(request: NextRequest) {
   }
 
   const email = parsed.data.email.toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email } });
+  let user;
+  try {
+    user = await prisma.user.findUnique({ where: { email } });
+  } catch (err) {
+    console.error("Login database error:", err);
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          "Database belum terhubung. Pastikan file .env (MongoDB_URI) sudah diisi dan database sudah dijalankan.",
+      },
+      { status: 503 },
+    );
+  }
 
   if (!user) {
     await bcrypt.compare(parsed.data.password, DUMMY_HASH);

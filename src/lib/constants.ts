@@ -12,12 +12,12 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const ROLE_COLOR: Record<Role, string> = {
-  OKUS: "bg-fuchsia-500/20 text-fuchsia-200 ring-1 ring-fuchsia-400/30",
-  ADMIN: "bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/30",
-  GURU: "bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/30",
-  SISWA: "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/30",
-  KEPSEK: "bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/30",
-  KURIKULUM: "bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/30",
+  OKUS: "bg-slate-800 text-slate-300 border border-slate-700",
+  ADMIN: "bg-indigo-950/80 text-indigo-200 border border-indigo-800/70",
+  GURU: "bg-teal-950/80 text-teal-200 border border-teal-800/70",
+  SISWA: "bg-emerald-950/80 text-emerald-200 border border-emerald-800/70",
+  KEPSEK: "bg-amber-950/80 text-amber-200 border border-amber-800/70",
+  KURIKULUM: "bg-sky-950/80 text-sky-200 border border-sky-800/70",
 };
 
 export function isRole(value: string): value is Role {

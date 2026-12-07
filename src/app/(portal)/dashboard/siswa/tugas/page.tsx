@@ -7,7 +7,7 @@ import { submitTugas, deletePengumpulan } from "@/app/actions";
 import { pick, type SearchParams } from "@/lib/params";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20";
 
 type TugasItem = Prisma.TugasGetPayload<{
   include: { mapel: true; kelas: true; pengumpulan: true };

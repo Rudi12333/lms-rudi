@@ -59,8 +59,8 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                 name="deskripsi"
                 rows={3}
                 required
-                placeholder="Instructions untuk siswa..."
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                placeholder="Instruksi untuk siswa..."
+                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <FormField label="Deadline" name="deadline" type="datetime-local" />
@@ -137,12 +137,12 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                               ) : (
                                 "Tanpa tautan"
                               )}{" "}
-                              â€¢{" "}
-                              {new Date(p.createdAt).toLocaleDateString("id-ID", {
+                              •{" "}
+                              {new Date(p.submittedAt).toLocaleDateString("id-ID", {
                                 day: "numeric",
                                 month: "short",
                               })}
-                              {p.createdAt > t.deadline ? (
+                              {p.submittedAt > t.deadline ? (
                                 <span className="ml-1 font-medium text-coral-300">(terlambat)</span>
                               ) : null}
                             </p>
@@ -160,8 +160,9 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                               min={0}
                               max={100}
                               step="0.5"
+                              required
                               defaultValue={p.nilaiTugas ?? ""}
-                              className="w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light"
+                              className="w-full rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-white outline-none focus:border-brand-light"
                             />
                           </div>
                           <div className="w-32">
@@ -169,8 +170,9 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                             <input
                               name="catatan"
                               type="text"
-                              defaultValue={p.catatan ?? ""}
-                              className="w-full rounded-md border border-white/15 px-2 py-1 text-xs outline-none focus:border-brand-light"
+                              placeholder="Komentar guru..."
+                              defaultValue={p.feedback ?? ""}
+                              className="w-full rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-white outline-none focus:border-brand-light"
                             />
                           </div>
                           <button

@@ -36,7 +36,7 @@ export default async function KepsekDashboard() {
         <StatCard label="Kelas Aktif" value={totalKelas} tone="amber" />
         <StatCard
           label="Rata-rata Nilai Sekolah"
-          value={rata ? rata.toFixed(1) : "-"}
+          value={rata !== null ? rata.toFixed(1) : "-"}
           tone="violet"
         />
       </div>
@@ -71,7 +71,7 @@ export default async function KepsekDashboard() {
                 <p className="text-sm font-semibold text-white">{p.judul}</p>
                 <p className="mt-1 text-sm text-teal-200">{p.isi}</p>
                 <p className="mt-1.5 text-xs text-teal-300/70">
-                  {p.author.name} â€¢{" "}
+                  {p.author.name} •{" "}
                   {p.createdAt.toLocaleDateString("id-ID", {
                     day: "numeric",
                     month: "long",

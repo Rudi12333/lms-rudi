@@ -1,4 +1,8 @@
-﻿export function Flash({
+﻿"use client";
+
+import { useFormStatus } from "react-dom";
+
+export function Flash({
   sukses,
   error,
 }: {
@@ -12,13 +16,26 @@
   if (!ok && !err) return null;
   return (
     <div
-      className={`rounded-lg px-4 py-3 text-sm ${error ? "border border-coral-500/30 bg-coral-500/10 text-coral-300" : "border border-teal-500/30 bg-teal-500/10 text-teal-200"
-        }`}
+      role="status"
+      className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm ${
+        err
+          ? "border-rose-800/80 bg-rose-950/60 text-rose-200"
+          : "border-emerald-800/80 bg-emerald-950/60 text-emerald-200"
+      }`}
     >
-      {err ?? ok}
+      <span
+        aria-hidden
+        className={`h-2 w-2 shrink-0 rounded-full ${
+          err ? "bg-rose-400" : "bg-emerald-400"
+        }`}
+      />
+      <span>{err ?? ok}</span>
     </div>
   );
 }
+
+const CONTROL_CLASS =
+  "w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20";
 
 export function FormField({
   label,
@@ -37,7 +54,7 @@ export function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-teal-200">
+      <label htmlFor={name} className="mb-1.5 block text-xs font-medium text-slate-300">
         {label}
       </label>
       <input
@@ -47,7 +64,7 @@ export function FormField({
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue}
-        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none transition focus:border-brand-light/60 focus:ring-2 focus:ring-brand/20"
+        className={CONTROL_CLASS}
       />
     </div>
   );
@@ -69,7 +86,7 @@ export function FormSelect({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-teal-200">
+      <label htmlFor={name} className="mb-1.5 block text-xs font-medium text-slate-300">
         {label}
       </label>
       <select
@@ -77,9 +94,9 @@ export function FormSelect({
         name={name}
         required={required}
         defaultValue={defaultValue ?? ""}
-        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none transition focus:border-brand-light/60 focus:ring-2 focus:ring-brand/20"
+        className={CONTROL_CLASS}
       >
-        {defaultValue ? null : (
+        {defaultValue || options.some((o) => o.value === "") ? null : (
           <option value="" disabled>
             -- Pilih --
           </option>
@@ -95,12 +112,14 @@ export function FormSelect({
 }
 
 export function SubmitButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      className="glow-hover rounded-lg bg-gradient-to-r from-brand to-brand-light px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
+      disabled={pending}
+      className="inline-flex items-center justify-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-500 active:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {label}
+      {pending ? "Menyimpan..." : label}
     </button>
   );
 }

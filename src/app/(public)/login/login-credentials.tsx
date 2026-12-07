@@ -48,7 +48,14 @@ export default function LoginCredentials({
         body: JSON.stringify({ email, password }),
       });
 
-      const data = (await res.json()) as { ok: boolean; message?: string; redirect?: string };
+      const contentType = res.headers.get("content-type") ?? "";
+      const data = contentType.includes("application/json")
+        ? ((await res.json()) as {
+            ok: boolean;
+            message?: string;
+            redirect?: string;
+          })
+        : { ok: false, message: `Server mengembalikan status ${res.status}.` };
 
       if (!res.ok || !data.ok) {
         setError(data.message ?? "Gagal masuk. Silakan coba lagi.");
@@ -92,15 +99,15 @@ export default function LoginCredentials({
           >
             Password
           </label>
-          <input
-            id="password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => onPasswordChange(e.target.value)}
-            placeholder="â€¢â€¢"
-            className={INPUT_CLASS}
-          />
+            <input
+              id="password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => onPasswordChange(e.target.value)}
+              placeholder="••••••••"
+              className={INPUT_CLASS}
+            />
         </div>
 
         {error ? (
