@@ -1,4 +1,11 @@
 /**
+ * TIDAK DIPAKAI LAGI sejak migrasi ke MongoDB Atlas.
+ * Script ini dulu menyiapkan database demo SQLite terbundel
+ * (prisma/dev.db) saat build. Sekarang database disiapkan oleh
+ * scripts/prepare-db.mjs (prisma db push + seed-if-empty ke Atlas).
+ * File dipertahankan hanya sebagai arsip; jangan dijalankan.
+ */
+/**
  * Memastikan database demo SQLite (prisma/dev.db) punya tabel fitur
  * Materi/Asesmen dan data demonya, tanpa dependency tambahan
  * (memakai node:sqlite bawaan Node >= 22).

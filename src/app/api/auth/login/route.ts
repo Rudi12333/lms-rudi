@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         message:
-          "Database belum terhubung. Pastikan DATABASE_URL di file .env sudah benar (SQLite: diawali \"file:\") dan database sudah disiapkan.",
+          "Database belum terhubung. Pastikan DATABASE_URL (connection string MongoDB Atlas) sudah benar dan Atlas Network Access mengizinkan koneksi ini.",
       },
       { status: 503 },
     );

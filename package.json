@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/ensure-db.mjs && prisma generate && next build",
+    "build": "prisma generate && node scripts/prepare-db.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "db:push": "prisma db push",
@@ -23,6 +23,7 @@
     "next": "16.3.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "tsx": "^4.23.15",
     "zod": "^4.6.5"
   },
   "devDependencies": {
@@ -35,7 +36,6 @@
     "eslint-config-next": "16.3.7",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
