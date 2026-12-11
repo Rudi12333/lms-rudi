@@ -3,8 +3,10 @@
  *
  * 1. `prisma db push`  -> membuat collection + index sesuai schema.
  * 2. `tsx scripts/seed-if-empty.ts` -> isi data demo hanya bila kosong.
+ * 3. `tsx scripts/ensure-demo.ts` -> lengkapi data demo yang belum ada
+ *    (OKUS, Materi, Asesmen, Paket, Sekolah) tanpa mengubah data lama.
  *
- * Keduanya berjalan sebagai child process yang mewarisi environment,
+ * Ketiganya berjalan sebagai child process yang mewarisi environment,
  * jadi DATABASE_URL (connection string Atlas) tetap berada di dalam
  * Vercel dan tidak pernah dicetak/diakses dari luar.
  *
@@ -57,5 +59,9 @@ run("Membuat collection + index di Atlas", ["prisma", "db", "push"]);
 run("Seed data demo bila database kosong", [
   "tsx",
   "scripts/seed-if-empty.ts",
+]);
+run("Lengkapi data demo yang belum ada", [
+  "tsx",
+  "scripts/ensure-demo.ts",
 ]);
 console.log("[prepare-db] Database Atlas siap.");
