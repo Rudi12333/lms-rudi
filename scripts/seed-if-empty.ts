@@ -13,6 +13,8 @@
  * Import PrismaClient/seedDemo dilakukan dinamis SETELAH cek env,
  * supaya jalur skip tidak membutuhkan Prisma Client yang ter-generate.
  */
+export {};
+
 async function main() {
   const url = (process.env.DATABASE_URL ?? "")
     .trim()
