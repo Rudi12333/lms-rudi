@@ -17,7 +17,11 @@
  */
 import { spawnSync } from "node:child_process";
 
-const url = process.env.DATABASE_URL ?? "";
+const url = (process.env.DATABASE_URL ?? "")
+  .trim()
+  .replace(/^(['"])(.*)\1$/, "$2")
+  .trim();
+process.env.DATABASE_URL = url;
 
 if (!url.startsWith("mongodb://") && !url.startsWith("mongodb+srv://")) {
   console.warn(

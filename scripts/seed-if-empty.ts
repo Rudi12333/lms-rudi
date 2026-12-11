@@ -14,7 +14,11 @@
  * supaya jalur skip tidak membutuhkan Prisma Client yang ter-generate.
  */
 async function main() {
-  const url = process.env.DATABASE_URL ?? "";
+  const url = (process.env.DATABASE_URL ?? "")
+    .trim()
+    .replace(/^(['"])(.*)\1$/, "$2")
+    .trim();
+  process.env.DATABASE_URL = url;
   if (!url.startsWith("mongodb://") && !url.startsWith("mongodb+srv://")) {
     console.warn(
       "[seed-if-empty] DATABASE_URL bukan connection string MongoDB " +
