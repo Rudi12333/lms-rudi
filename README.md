@@ -1,25 +1,76 @@
-## MongoDB Atlas Setup
+# LMS Syahrudin
 
-1. Create a MongoDB Atlas cluster and database user. Configure Atlas Network Access to allow connections from your development machine and deployment environment.
+## Database
 
-2. Set `MongoDB_URI` in `.env` to the Atlas connection string. Replace the placeholders with your Atlas username, password, and cluster hostname:
+Projek ini memakai **SQLite** lewat Prisma (`prisma/schema.prisma`,
+`provider = "sqlite"`, URL dari env `DATABASE_URL` yang harus berawalan
+`file:`). File database demo `prisma/dev.db` ikut ter-commit di repo dan
+berisi akun/data demo (password semua akun demo: `password123`).
+
+### Jalan lokal
+
+1. Salin `.env.example` menjadi `.env`. Isinya:
 
    ```env
-   MongoDB_URI="mongodb+srv://<username>:<password>@<cluster-host>/lms_syahrudin?retryWrites=true&w=majority&appName=lms-syahrudin"
+   DATABASE_URL="file:./dev.db"
+   AUTH_SECRET="ganti-dengan-secret-acak-yang-panjang"
    ```
 
-   URL-encode special characters in the username or password. Keep `AUTH_SECRET` set in `.env`; use a unique random secret for each deployment.
+   Path SQLite Prisma relatif terhadap folder `prisma/`, jadi
+   `file:./dev.db` menunjuk ke `prisma/dev.db`.
 
-3. Install dependencies, create the collections and indexes, and load local demo data:
+2. Install dependency, buat tabel, dan isi data demo:
 
    ```bash
    npm install
    npm run setup
    ```
 
-4. Start the development server with `npm run dev`.
+   `npm run setup` menjalankan `prisma generate`, `prisma db push`, lalu
+   seed. Seed menghapus data demo lama — jangan jalankan di database yang
+   berisi data sungguhan.
 
-The previous Laragon/MySQL data is not migrated automatically. MongoDB Atlas provides the replica set required by Prisma transactions.
+3. Jalankan server pengembangan: `npm run dev`, lalu buka
+   http://localhost:3000.
+
+### Di Vercel (demo)
+
+Filesystem deployment Vercel bersifat read-only kecuali `/tmp`, jadi saat
+runtime production `src/lib/prisma.ts` menyalin database demo terbundel
+`prisma/dev.db` (ikut di-trace lewat `outputFileTracingIncludes` di
+`next.config.ts`) ke `/tmp/lms-rudi.db` dan memakai salinan itu. Script
+`scripts/ensure-db.mjs` berjalan otomatis saat `npm run build` untuk
+memastikan tabel Materi/Asesmen dan data demonya ada di file yang
+terbundel.
+
+Konsekuensi penting:
+
+- **Data bersifat ephemeral.** Perubahan di production (tugas terkumpul,
+  nilai, materi baru, dll.) hilang saat cold start / instance baru.
+- `DATABASE_URL` di Vercel yang tidak berawalan `file:` akan **diabaikan**
+  (dengan peringatan di log, tanpa mencetak nilainya). Hapus/perbaiki env
+  itu di Project Settings → Environment Variables; yang wajib ada hanya
+  `AUTH_SECRET`.
+- Cara ini hanya cocok untuk demo/tugas sekolah, **bukan** untuk data
+  sekolah sungguhan.
+
+### Migrasi ke database hosted (langkah lanjutan)
+
+Untuk data yang persisten dan aman, pindah ke database hosted, misalnya
+PostgreSQL (Neon/Supabase) atau MongoDB Atlas:
+
+1. Ubah `provider` di `prisma/schema.prisma` (`postgresql` atau
+   `mongodb`) dan sesuaikan model bila perlu (MongoDB butuh `@map("_id")`
+   dsb.).
+2. Set `DATABASE_URL` di `.env` lokal dan di Vercel ke connection string
+   database hosted tersebut.
+3. Jalankan `npx prisma generate` dan `npm run db:push` untuk membuat
+   tabel/koleksi, lalu buat admin pertama dengan
+   `npm run db:admin:create` (set `ADMIN_EMAIL`, `ADMIN_NAME`,
+   `ADMIN_PASSWORD` hanya di terminal lokal, jangan di Vercel).
+4. Hapus jalur salin-ke-`/tmp` di `src/lib/prisma.ts` dan
+   `outputFileTracingIncludes` database di `next.config.ts`, karena
+   database tidak lagi berupa file terbundel.
 
 ## Page Organization
 
@@ -63,15 +114,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-Vercel cannot connect to a local database. Before deploying:
+1. Import repository ini ke Vercel. Framework terdeteksi sebagai Next.js
+   dan build command bawaan `npm run build` sudah menjalankan
+   `scripts/ensure-db.mjs` + `prisma generate` sebelum `next build`.
+2. Di **Project Settings → Environment Variables**, pastikan ada
+   `AUTH_SECRET` (secret acak yang unik). `DATABASE_URL` tidak perlu
+   diisi untuk mode demo terbundel; bila terisi nilai non-`file:` (mis.
+   URI MongoDB lama), nilai itu diabaikan aplikasi — lebih baik dihapus.
+3. Deploy. Login memakai akun demo dari `prisma/dev.db`, misalnya
+   `guru@lms.sch.id` / `password123`.
 
-1. Create a MongoDB Atlas cluster and database user. Allow connections from your development machine and configure Atlas Network Access for your Vercel deployment.
-2. Import this repository into Vercel and add the Atlas `MongoDB_URI` and a unique, random `AUTH_SECRET` under **Project Settings → Environment Variables**. Configure both Production and Preview, preferably with separate databases.
-3. Set `MongoDB_URI` locally to the production Atlas database and run `npm run db:push` once to create its collections and indexes.
-4. Create the first admin from a trusted local terminal with `MongoDB_URI` still pointing at the hosted database, and set `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` (at least 12 characters). Run `npm run db:admin:create` once. Do not add these bootstrap variables to Vercel.
-5. Deploy with Vercel's default Next.js build command, `npm run build`.
-
-Do not run `npm run setup` or `npm run db:seed` against production: they insert demo accounts with a known password, and the seed script deletes existing sample records. Existing MySQL data is not copied to Atlas automatically.
+Ingat keterbatasan mode demo di bagian **Database → Di Vercel** di atas:
+data production ephemeral dan hilang saat cold start.
 
 ## Fitur Pengembangan
 
@@ -89,8 +143,8 @@ Do not run `npm run setup` or `npm run db:seed` against production: they insert 
   ADMIN/KEPSEK/KURIKULUM (semua nilai) dan GURU (nilai yang ia berikan);
   tombol unduh ada di halaman Rekap Nilai Kepsek.
 
-Setelah menarik perubahan ini, jalankan `npm install`, lalu
-`npx prisma generate` dan `npm run db:push` agar model baru
-(`Materi`, `Asesmen`, `SoalAsesmen`, `JawabanAsesmen`) dibuat di database,
-kemudian `npm run db:seed` bila ingin data demo materi/asesmen/OKUS
+Tabel model baru (`Materi`, `Asesmen`, `SoalAsesmen`, `JawabanAsesmen`)
+dibuat otomatis di database demo terbundel oleh `scripts/ensure-db.mjs`
+saat `npm run build`, lengkap dengan data demo materi/asesmen/OKUS.
+Untuk database lokal sendiri, jalankan `npm run setup` seperti biasa
 (seed menghapus data demo lama — jangan jalankan di produksi).

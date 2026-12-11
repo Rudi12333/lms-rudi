@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         message:
-          "Database belum terhubung. Pastikan file .env (MongoDB_URI) sudah diisi dan database sudah dijalankan.",
+          "Database belum terhubung. Pastikan DATABASE_URL di file .env sudah benar (SQLite: diawali \"file:\") dan database sudah disiapkan.",
       },
       { status: 503 },
     );
