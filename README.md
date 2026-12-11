@@ -73,4 +73,24 @@ Vercel cannot connect to a local database. Before deploying:
 
 Do not run `npm run setup` or `npm run db:seed` against production: they insert demo accounts with a known password, and the seed script deletes existing sample records. Existing MySQL data is not copied to Atlas automatically.
 
-The `OKUS` role currently has a restricted placeholder dashboard; its operator features are not implemented.
+## Fitur Pengembangan
+
+- **Materi pembelajaran** — guru menerbitkan materi teks/video/dokumen/tautan per
+  mapel & kelas (`/dashboard/guru/materi`), siswa membaca dan mencari materi
+  kelasnya (`/dashboard/siswa/materi`, filter judul + tipe).
+- **Asesmen / kuis pilihan ganda** — guru membuat asesmen, menambah soal
+  (opsi A–D + kunci), menerbitkan/mengembalikan ke draft, dan melihat hasil +
+  rata-rata skor (`/dashboard/guru/asesmen`). Siswa mengerjakan satu kali dan
+  skor dihitung otomatis (`/dashboard/siswa/asesmen`).
+- **Dashboard operator OKUS** — statistik pengguna per role, kelola paket
+  langganan & sekolah pelanggan, dan log aktivitas (`/dashboard/okus`).
+  Akun demo seed: `okus@lms.sch.id` (password sama dengan akun demo lain).
+- **Unduh rekap nilai CSV** — `GET /api/laporan/nilai` untuk
+  ADMIN/KEPSEK/KURIKULUM (semua nilai) dan GURU (nilai yang ia berikan);
+  tombol unduh ada di halaman Rekap Nilai Kepsek.
+
+Setelah menarik perubahan ini, jalankan `npm install`, lalu
+`npx prisma generate` dan `npm run db:push` agar model baru
+(`Materi`, `Asesmen`, `SoalAsesmen`, `JawabanAsesmen`) dibuat di database,
+kemudian `npm run db:seed` bila ingin data demo materi/asesmen/OKUS
+(seed menghapus data demo lama — jangan jalankan di produksi).

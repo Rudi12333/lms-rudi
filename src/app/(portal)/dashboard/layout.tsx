@@ -19,7 +19,9 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   GURU: [
     { href: "/dashboard/guru", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/guru/materi", label: "Materi", icon: "book" },
     { href: "/dashboard/guru/tugas", label: "Tugas", icon: "task" },
+    { href: "/dashboard/guru/asesmen", label: "Asesmen", icon: "check" },
     { href: "/dashboard/guru/nilai", label: "Penilaian", icon: "check" },
     { href: "/dashboard/guru/siswa", label: "Siswa", icon: "users" },
     { href: "/dashboard/guru/jadwal", label: "Jadwal", icon: "calendar" },
@@ -28,7 +30,9 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   SISWA: [
     { href: "/dashboard/siswa", label: "Ringkasan", icon: "grid" },
+    { href: "/dashboard/siswa/materi", label: "Materi", icon: "book" },
     { href: "/dashboard/siswa/tugas", label: "Tugas Saya", icon: "task" },
+    { href: "/dashboard/siswa/asesmen", label: "Asesmen", icon: "check" },
     { href: "/dashboard/siswa/nilai", label: "Nilai Saya", icon: "graduation" },
     { href: "/dashboard/siswa/jadwal", label: "Jadwal", icon: "calendar" },
     { href: "/dashboard/siswa/pengumuman", label: "Pengumuman", icon: "megaphone" },

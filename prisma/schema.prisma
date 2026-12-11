@@ -79,6 +79,9 @@ model User {
   pengumuman       Pengumuman[]
   keanggotaanKelas KelasSiswa[]
   mengajarDiKelas  KelasGuru[]
+  materiDibuat     Materi[]
+  asesmenDibuat    Asesmen[]
+  jawabanAsesmen   JawabanAsesmen[]
 }
 
 model Kelas {
@@ -96,6 +99,8 @@ model Kelas {
   mapel     Mapel[]
   jadwal    Jadwal[]
   tugas     Tugas[]
+  materi    Materi[]
+  asesmen   Asesmen[]
 }
 
 model KelasSiswa {
@@ -132,9 +137,11 @@ model Mapel {
   deskripsi String?
   createdAt DateTime @default(now())
 
-  kelas Kelas   @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  guru  User?   @relation(fields: [guruId], references: [id], onDelete: SetNull)
-  tugas Tugas[]
+  kelas   Kelas     @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru    User?     @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  tugas   Tugas[]
+  materi  Materi[]
+  asesmen Asesmen[]
 
   @@index([kelasId])
 }
@@ -222,4 +229,89 @@ model Pengumuman {
   createdAt DateTime @default(now())
 
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+/// Materi pembelajaran yang diterbitkan guru untuk sebuah kelas/mapel.
+/// tipe: TEKS | VIDEO | DOKUMEN | LINK. Tautan eksternal disimpan di `tautan`.
+model Materi {
+  id        String   @id @default(cuid())
+  judul     String
+  deskripsi String   @default("")
+  tipe      String   @default("TEKS")
+  tautan    String?
+  mapelId   String
+  kelasId   String
+  guruId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mapel Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru  User  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+
+  @@index([kelasId])
+  @@index([mapelId])
+  @@index([guruId])
+}
+
+/// Asesmen/kuis pilihan ganda. status: DRAFT | TERBIT.
+model Asesmen {
+  id        String    @id @default(cuid())
+  judul     String
+  deskripsi String    @default("")
+  status    String    @default("DRAFT")
+  deadline  DateTime?
+  mapelId   String
+  kelasId   String
+  guruId    String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  mapel   Mapel            @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas   Kelas            @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru    User             @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  soal    SoalAsesmen[]
+  jawaban JawabanAsesmen[]
+
+  @@index([kelasId])
+  @@index([mapelId])
+  @@index([guruId])
+}
+
+/// Satu soal pilihan ganda. kunci: "A" | "B" | "C" | "D".
+model SoalAsesmen {
+  id         String   @id @default(cuid())
+  asesmenId  String
+  pertanyaan String
+  opsiA      String
+  opsiB      String
+  opsiC      String
+  opsiD      String
+  kunci      String
+  urutan     Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
+
+  @@index([asesmenId])
+}
+
+/// Jawaban siswa atas satu asesmen (satu kali pengerjaan).
+/// `jawaban` adalah JSON string: { [soalId]: "A"|"B"|"C"|"D" } agar
+/// kompatibel dengan SQLite maupun MongoDB.
+model JawabanAsesmen {
+  id          String   @id @default(cuid())
+  asesmenId   String
+  siswaId     String
+  jawaban     String   @default("{}")
+  skor        Float    @default(0)
+  benar       Int      @default(0)
+  totalSoal   Int      @default(0)
+  submittedAt DateTime @default(now())
+
+  asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
+  siswa   User    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@unique([asesmenId, siswaId])
+  @@index([siswaId])
 }

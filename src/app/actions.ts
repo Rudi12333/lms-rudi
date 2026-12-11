@@ -130,7 +130,7 @@ export async function deleteUser(formData: FormData) {
   // Relasi ke Tugas/Jadwal/Nilai/Pengumpulan memakai onDelete: Cascade, dan di MongoDB
   // relasi anak perlu dijaga agar tidak meninggalkan referensi yatim. Untuk akun yang
   // sudah memiliki data akademik, arahkan admin untuk menonaktifkan saja.
-  const [tugas, jadwal, nilaiGuru, nilaiSiswa, pengumpulan, mapel, pengumuman] =
+  const [tugas, jadwal, nilaiGuru, nilaiSiswa, pengumpulan, mapel, pengumuman, materi, asesmen, jawaban] =
     await Promise.all([
       prisma.tugas.count({ where: { guruId: id } }),
       prisma.jadwal.count({ where: { guruId: id } }),
@@ -139,6 +139,9 @@ export async function deleteUser(formData: FormData) {
       prisma.pengumpulan.count({ where: { siswaId: id } }),
       prisma.mapel.count({ where: { guruId: id } }),
       prisma.pengumuman.count({ where: { authorId: id } }),
+      prisma.materi.count({ where: { guruId: id } }),
+      prisma.asesmen.count({ where: { guruId: id } }),
+      prisma.jawabanAsesmen.count({ where: { siswaId: id } }),
     ]);
   if (
     tugas +
@@ -147,7 +150,10 @@ export async function deleteUser(formData: FormData) {
       nilaiSiswa +
       pengumpulan +
       mapel +
-      pengumuman >
+      pengumuman +
+      materi +
+      asesmen +
+      jawaban >
     0
   ) {
     redirect(

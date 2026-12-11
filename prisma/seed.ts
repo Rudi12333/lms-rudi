@@ -7,6 +7,13 @@ const PASSWORD = "password123";
 
 async function main() {
   console.log("Membersihkan data lama...");
+  await prisma.jawabanAsesmen.deleteMany();
+  await prisma.soalAsesmen.deleteMany();
+  await prisma.asesmen.deleteMany();
+  await prisma.materi.deleteMany();
+  await prisma.activityLog.deleteMany();
+  await prisma.sekolah.deleteMany();
+  await prisma.paket.deleteMany();
   await prisma.pengumuman.deleteMany();
   await prisma.jadwal.deleteMany();
   await prisma.nilai.deleteMany();
@@ -28,6 +35,15 @@ async function main() {
       name: "Admin Sekolah",
       role: "ADMIN",
       phone: "0812-1111-0001",
+    },
+  });
+
+  const okus = await prisma.user.create({
+    data: {
+      email: "okus@lms.sch.id",
+      password: hash,
+      name: "Operator Platform",
+      role: "OKUS",
     },
   });
 
@@ -410,9 +426,105 @@ async function main() {
     ],
   });
 
+  console.log("Membuat materi & asesmen...");
+  await prisma.materi.createMany({
+    data: [
+      {
+        judul: "Pengenalan Variabel dan Tipe Data",
+        deskripsi:
+          "Variabel adalah tempat menyimpan data. Di JavaScript gunakan let/const, dan kenali tipe data: string, number, boolean, null, dan undefined.",
+        tipe: "TEKS",
+        mapelId: mapel.id,
+        kelasId: kelasPplg.id,
+        guruId: guru.id,
+      },
+      {
+        judul: "Video: Dasar Jaringan Komputer",
+        deskripsi: "Tonton video pengantar jaringan, lalu catat perbedaan LAN, MAN, dan WAN.",
+        tipe: "VIDEO",
+        tautan: "https://www.youtube.com/results?search_query=dasar+jaringan+komputer",
+        mapelId: mapel2.id,
+        kelasId: kelasPplg.id,
+        guruId: guru.id,
+      },
+    ],
+  });
+
+  const asesmenDemo = await prisma.asesmen.create({
+    data: {
+      judul: "Kuis Bab 1: Variabel",
+      deskripsi: "Pilih jawaban yang paling tepat. Satu kali pengerjaan.",
+      status: "TERBIT",
+      deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      mapelId: mapel.id,
+      kelasId: kelasPplg.id,
+      guruId: guru.id,
+    },
+  });
+  await prisma.soalAsesmen.createMany({
+    data: [
+      {
+        asesmenId: asesmenDemo.id,
+        pertanyaan: "Kata kunci untuk mendeklarasikan variabel yang nilainya tidak berubah adalah...",
+        opsiA: "var",
+        opsiB: "let",
+        opsiC: "const",
+        opsiD: "function",
+        kunci: "C",
+        urutan: 1,
+      },
+      {
+        asesmenId: asesmenDemo.id,
+        pertanyaan: "Tipe data untuk nilai true/false adalah...",
+        opsiA: "string",
+        opsiB: "boolean",
+        opsiC: "number",
+        opsiD: "object",
+        kunci: "B",
+        urutan: 2,
+      },
+      {
+        asesmenId: asesmenDemo.id,
+        pertanyaan: "Hasil dari 2 + \"2\" di JavaScript adalah...",
+        opsiA: "4",
+        opsiB: "\"22\"",
+        opsiC: "NaN",
+        opsiD: "Error",
+        kunci: "B",
+        urutan: 3,
+      },
+    ],
+  });
+
+  console.log("Membuat paket & sekolah (operator OKUS)...");
+  const paketPro = await prisma.paket.create({
+    data: {
+      nama: "Pro",
+      harga: 150000,
+      maxSekolah: 1,
+      maxUser: 1000,
+      fitur: "Materi, Tugas, Asesmen, Laporan nilai",
+    },
+  });
+  await prisma.paket.create({
+    data: { nama: "Free", harga: 0, maxSekolah: 1, maxUser: 100, fitur: "Materi, Tugas" },
+  });
+  await prisma.sekolah.create({
+    data: { nama: "SMK Syahrudin", email: "info@lms.sch.id", paketId: paketPro.id },
+  });
+  await prisma.activityLog.create({
+    data: {
+      actor: okus.name,
+      actorRole: "OKUS",
+      aksi: "seed",
+      detail: "Data demo operator platform dibuat",
+    },
+  });
+
   console.log("\n=== SEED SELESAI ===");
   console.log("Password semua akun: password123\n");
   console.table([
+    { role: "OKUS", email: okus.email },
     { role: "ADMIN", email: admin.email },
     { role: "GURU", email: guru.email },
     { role: "SISWA", email: siswa1.email },
