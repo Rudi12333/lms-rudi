@@ -152,3 +152,5 @@ Collection model (`Materi`, `Asesmen`, `SoalAsesmen`, `JawabanAsesmen`,
 dll.) dibuat otomatis di MongoDB Atlas oleh `scripts/prepare-db.mjs`
 saat `npm run build` (`prisma db push` + seed data demo hanya bila
 database kosong). Lihat bagian **Database (MongoDB Atlas)** di atas.
+
+<!-- Deployment Atlas: DATABASE_URL diatur di Vercel Environment Variables. -->
