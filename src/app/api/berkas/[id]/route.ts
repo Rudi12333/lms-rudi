@@ -47,8 +47,8 @@ export async function GET(
     session.role === "KEPSEK" ||
     session.role === "KURIKULUM";
 
-  if (!boleh && berkas.materi) {
-    const materi = berkas.materi;
+  const materi = berkas.materi[0];
+  if (!boleh && materi) {
     if (session.role === "SISWA") {
       const anggota = await prisma.kelasSiswa.findUnique({
         where: {
@@ -72,8 +72,9 @@ export async function GET(
     }
   }
 
-  if (!boleh && berkas.pengumpulan && session.role === "GURU") {
-    boleh = berkas.pengumpulan.tugas.guruId === session.userId;
+  const pengumpulan = berkas.pengumpulan[0];
+  if (!boleh && pengumpulan && session.role === "GURU") {
+    boleh = pengumpulan.tugas.guruId === session.userId;
   }
 
   if (!boleh) {
