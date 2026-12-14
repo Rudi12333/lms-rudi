@@ -181,7 +181,7 @@ model Pengumpulan {
   nilaiTugas  Float?
   fileUrl     String?
   fileName    String?
-  berkasId    String?  @unique
+  berkasId    String?
   submittedAt DateTime @default(now()) // waktu siswa terakhir mengumpulkan (bukan waktu dinilai)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -248,7 +248,7 @@ model Materi {
   deskripsi String   @default("")
   tipe      String   @default("TEKS")
   tautan    String?
-  berkasId  String?  @unique
+  berkasId  String?
   mapelId   String
   kelasId   String
   guruId    String
@@ -341,8 +341,8 @@ model Berkas {
   createdAt DateTime @default(now())
 
   pemilik     User         @relation("BerkasPemilik", fields: [pemilikId], references: [id], onDelete: Cascade)
-  materi      Materi?
-  pengumpulan Pengumpulan?
+  materi      Materi[]
+  pengumpulan Pengumpulan[]
 
   @@index([pemilikId])
 }
