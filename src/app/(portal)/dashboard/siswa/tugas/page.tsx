@@ -1,16 +1,22 @@
-﻿import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, SubmitButton } from "@/components/form";
 import { submitTugas, deletePengumpulan } from "@/app/actions";
 import { pick, type SearchParams } from "@/lib/params";
+import { ACCEPT_BERKAS, formatUkuranBerkas, KETERANGAN_BERKAS } from "@/lib/berkas";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-brand-light focus:ring-2 focus:ring-brand/20";
 
 type TugasItem = Prisma.TugasGetPayload<{
-  include: { mapel: true; kelas: true; pengumpulan: true };
+  include: {
+    mapel: true;
+    kelas: true;
+    // Metadata berkas saja; isi berkas (data) tidak pernah diambil di daftar.
+    pengumpulan: { include: { berkas: { select: { id: true; nama: true; ukuran: true } } } };
+  };
 }>;
 
 function fmt(d: Date | null | undefined) {
@@ -81,6 +87,17 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
               </a>
             </p>
           ) : null}
+          {p.berkas ? (
+            <p>
+              Berkas:{" "}
+              <a
+                href={`/api/berkas/${p.berkas.id}`}
+                className="text-brand-light hover:underline"
+              >
+                Unduh berkas ({p.berkas.nama}, {formatUkuranBerkas(p.berkas.ukuran)})
+              </a>
+            </p>
+          ) : null}
           {p.catatan ? <p>Catatan Anda: {p.catatan}</p> : null}
           {p.feedback ? (
             <p className="font-medium text-white">Komentar guru: {p.feedback}</p>
@@ -122,6 +139,27 @@ function TugasCard({ t, now }: { t: TugasItem; now: Date }) {
             className={INPUT_CLASS}
           />
         </div>
+        <div className="sm:col-span-2">
+          <label
+            htmlFor={`berkas-${t.id}`}
+            className="mb-1 block text-xs font-medium text-teal-100"
+          >
+            Unggah berkas pekerjaan (opsional)
+          </label>
+          <input
+            id={`berkas-${t.id}`}
+            name="berkas"
+            type="file"
+            accept={ACCEPT_BERKAS}
+            className={`${INPUT_CLASS} file:mr-3 file:rounded-md file:border-0 file:bg-teal-600 file:px-3 file:py-1 file:text-xs file:font-medium file:text-white hover:file:bg-teal-500`}
+          />
+          <p className="mt-1 text-xs text-teal-300/70">
+            {KETERANGAN_BERKAS}
+            {p?.berkas
+              ? " Mengunggah berkas baru akan menggantikan berkas sebelumnya; tanpa berkas baru, berkas lama dipertahankan."
+              : ""}
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <SubmitButton label={p ? "Kumpulkan Ulang" : "Kumpulkan"} />
           {p ? (
@@ -156,7 +194,10 @@ export default async function SiswaTugasPage(props: { searchParams: SearchParams
     include: {
       mapel: true,
       kelas: true,
-      pengumpulan: { where: { siswaId: session.userId } },
+      pengumpulan: {
+        where: { siswaId: session.userId },
+        include: { berkas: { select: { id: true, nama: true, ukuran: true } } },
+      },
     },
     orderBy: { deadline: "asc" },
   });
@@ -169,7 +210,7 @@ export default async function SiswaTugasPage(props: { searchParams: SearchParams
     <>
       <h1 className="text-xl font-bold text-white">Tugas Saya</h1>
       <p className="-mt-3 text-sm text-teal-300/80">
-        Kumpulkan tugas dengan menyertakan tautan pekerjaan dan/atau catatan.
+        Kumpulkan tugas dengan menyertakan tautan pekerjaan, unggahan berkas, dan/atau catatan.
       </p>
 
       <Flash sukses={pick(params.sukses)} error={pick(params.error)} />

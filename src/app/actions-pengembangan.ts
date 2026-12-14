@@ -10,6 +10,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import {
+  ambilFileOpsional,
+  BerkasTidakValid,
+  hapusBerkas,
+  simpanBerkas,
+} from "@/lib/berkas";
 
 function str(data: FormData, key: string) {
   const v = data.get(key);
@@ -58,8 +64,11 @@ export async function createMateri(formData: FormData) {
     );
   }
   const data = parsed.data;
-  if (data.tipe !== "TEKS" && !data.tautan) {
-    redirect(`${target}?error=Materi+video%2Fdokumen%2Flink+wajib+menyertakan+tautan`);
+  const file = ambilFileOpsional(formData);
+  if (data.tipe !== "TEKS" && !data.tautan && !file) {
+    redirect(
+      `${target}?error=${encodeURIComponent("Materi video/dokumen/link wajib menyertakan tautan atau unggahan berkas")}`,
+    );
   }
   const mapel = await prisma.mapel.findUnique({ where: { id: data.mapelId } });
   if (!mapel) redirect(`${target}?error=Mata+pelajaran+tidak+ditemukan`);
@@ -67,17 +76,37 @@ export async function createMateri(formData: FormData) {
     redirect(`${target}?error=Anda+bukan+pengampu+mata+pelajaran+ini`);
   }
 
-  await prisma.materi.create({
-    data: {
-      judul: data.judul,
-      deskripsi: data.deskripsi ?? "",
-      tipe: data.tipe,
-      tautan: data.tautan ?? null,
-      mapelId: data.mapelId,
-      kelasId: mapel.kelasId,
-      guruId: mapel.guruId ?? session.userId,
-    },
-  });
+  // Berkas diunggah -> materi dianggap DOKUMEN dan tautan tidak wajib.
+  let berkasId: string | null = null;
+  if (file) {
+    try {
+      berkasId = (await simpanBerkas(file, session.userId)).id;
+    } catch (e) {
+      if (e instanceof BerkasTidakValid) {
+        redirect(`${target}?error=${encodeURIComponent(e.message)}`);
+      }
+      throw e;
+    }
+  }
+
+  try {
+    await prisma.materi.create({
+      data: {
+        judul: data.judul,
+        deskripsi: data.deskripsi ?? "",
+        tipe: berkasId ? "DOKUMEN" : data.tipe,
+        tautan: data.tautan ?? null,
+        berkasId,
+        mapelId: data.mapelId,
+        kelasId: mapel.kelasId,
+        guruId: mapel.guruId ?? session.userId,
+      },
+    });
+  } catch (e) {
+    // Jangan tinggalkan berkas yatim bila materi gagal disimpan.
+    await hapusBerkas(berkasId).catch(() => undefined);
+    throw e;
+  }
   revalidatePath(target);
   revalidatePath("/dashboard/siswa/materi");
   redirect(`${target}?sukses=Materi+diterbitkan`);
@@ -94,6 +123,7 @@ export async function deleteMateri(formData: FormData) {
     redirect(`${target}?error=Anda+tidak+boleh+menghapus+materi+ini`);
   }
   await prisma.materi.delete({ where: { id } });
+  await hapusBerkas(materi.berkasId);
   revalidatePath(target);
   revalidatePath("/dashboard/siswa/materi");
   redirect(`${target}?sukses=Materi+dihapus`);

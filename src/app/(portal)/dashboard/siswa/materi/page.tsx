@@ -2,6 +2,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { pick, type SearchParams } from "@/lib/params";
 import { Card, Badge, EmptyState } from "@/components/ui";
+import { formatUkuranBerkas } from "@/lib/berkas";
 
 export default async function SiswaMateriPage(props: { searchParams: SearchParams }) {
   const session = await requireRole("SISWA");
@@ -15,7 +16,13 @@ export default async function SiswaMateriPage(props: { searchParams: SearchParam
       ...(q ? { judul: { contains: q } } : {}),
       ...(tipe ? { tipe } : {}),
     },
-    include: { mapel: true, kelas: true, guru: true },
+    include: {
+      mapel: true,
+      kelas: true,
+      guru: true,
+      // Metadata saja; isi berkas (data) tidak pernah diambil di daftar.
+      berkas: { select: { id: true, nama: true, ukuran: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -74,6 +81,7 @@ export default async function SiswaMateriPage(props: { searchParams: SearchParam
                 mapel: { nama: string };
                 kelas: { name: string };
                 guru: { name: string };
+                berkas: { id: string; nama: string; ukuran: number } | null;
               }) => (
                 <article key={m.id} className="rounded-lg border border-white/10 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -98,9 +106,17 @@ export default async function SiswaMateriPage(props: { searchParams: SearchParam
                       href={m.tautan}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block text-sm font-medium text-teal-300 hover:underline"
+                      className="mt-2 mr-4 inline-block text-sm font-medium text-teal-300 hover:underline"
                     >
                       Buka materi →
+                    </a>
+                  ) : null}
+                  {m.berkas ? (
+                    <a
+                      href={`/api/berkas/${m.berkas.id}`}
+                      className="mt-2 inline-block text-sm font-medium text-teal-300 hover:underline"
+                    >
+                      Unduh berkas ({m.berkas.nama}, {formatUkuranBerkas(m.berkas.ukuran)})
                     </a>
                   ) : null}
                 </article>

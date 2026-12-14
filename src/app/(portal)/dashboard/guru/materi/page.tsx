@@ -4,6 +4,7 @@ import { pick, type SearchParams } from "@/lib/params";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
 import { createMateri, deleteMateri } from "@/app/actions-pengembangan";
+import { ACCEPT_BERKAS, formatUkuranBerkas, KETERANGAN_BERKAS } from "@/lib/berkas";
 
 export default async function GuruMateriPage(props: { searchParams: SearchParams }) {
   const session = await requireRole("GURU");
@@ -21,7 +22,12 @@ export default async function GuruMateriPage(props: { searchParams: SearchParams
         guruId: session.userId,
         ...(q ? { judul: { contains: q } } : {}),
       },
-      include: { mapel: true, kelas: true },
+      include: {
+        mapel: true,
+        kelas: true,
+        // Metadata saja; isi berkas (data) tidak pernah diambil di daftar.
+        berkas: { select: { id: true, nama: true, ukuran: true } },
+      },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -61,12 +67,28 @@ export default async function GuruMateriPage(props: { searchParams: SearchParams
               ]}
             />
             <FormField
-              label="Tautan (wajib untuk video/dokumen/link)"
+              label="Tautan (wajib untuk video/link, atau bila tanpa berkas)"
               name="tautan"
               type="url"
               required={false}
               placeholder="https://..."
             />
+            <div className="sm:col-span-2">
+              <label htmlFor="berkas" className="mb-1.5 block text-xs font-medium text-slate-300">
+                Unggah Berkas Materi (opsional)
+              </label>
+              <input
+                id="berkas"
+                name="berkas"
+                type="file"
+                accept={ACCEPT_BERKAS}
+                className="w-full rounded-lg border border-slate-700 bg-[#0d1117] px-3 py-2 text-sm text-slate-100 outline-none transition file:mr-3 file:rounded-md file:border-0 file:bg-teal-600 file:px-3 file:py-1 file:text-xs file:font-medium file:text-white hover:file:bg-teal-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              />
+              <p className="mt-1 text-xs text-teal-300/70">
+                {KETERANGAN_BERKAS} Bila berkas diunggah, materi dianggap dokumen dan tautan
+                tidak wajib.
+              </p>
+            </div>
             <div className="sm:col-span-2">
               <label htmlFor="deskripsi" className="mb-1.5 block text-xs font-medium text-slate-300">
                 Isi / Deskripsi Materi
@@ -115,6 +137,7 @@ export default async function GuruMateriPage(props: { searchParams: SearchParams
                 createdAt: Date;
                 mapel: { nama: string };
                 kelas: { name: string };
+                berkas: { id: string; nama: string; ukuran: number } | null;
               }) => (
                 <div key={m.id} className="rounded-lg border border-white/10 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -150,9 +173,17 @@ export default async function GuruMateriPage(props: { searchParams: SearchParams
                       href={m.tautan}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block text-sm font-medium text-teal-300 hover:underline"
+                      className="mt-2 mr-4 inline-block text-sm font-medium text-teal-300 hover:underline"
                     >
                       Buka tautan materi →
+                    </a>
+                  ) : null}
+                  {m.berkas ? (
+                    <a
+                      href={`/api/berkas/${m.berkas.id}`}
+                      className="mt-2 inline-block text-sm font-medium text-teal-300 hover:underline"
+                    >
+                      Unduh berkas ({m.berkas.nama}, {formatUkuranBerkas(m.berkas.ukuran)})
                     </a>
                   ) : null}
                 </div>

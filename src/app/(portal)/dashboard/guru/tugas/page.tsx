@@ -1,8 +1,9 @@
-﻿import { requireRole } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
 import { createTugas, deleteTugas, nilaiiTugas } from "@/app/actions";
+import { formatUkuranBerkas } from "@/lib/berkas";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -21,7 +22,14 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
       include: {
         mapel: true,
         kelas: true,
-        pengumpulan: { include: { siswa: true }, orderBy: { updatedAt: "desc" } },
+        pengumpulan: {
+          // Metadata berkas saja; isi berkas (data) tidak pernah diambil di daftar.
+          include: {
+            siswa: true,
+            berkas: { select: { id: true, nama: true, ukuran: true } },
+          },
+          orderBy: { updatedAt: "desc" },
+        },
       },
       orderBy: { deadline: "asc" },
     }),
@@ -132,10 +140,10 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                                   rel="noopener noreferrer"
                                   className="text-brand-light hover:underline"
                                 >
-                                  {p.fileName ?? "Buka tautan"}
+                                  {p.berkas ? "Buka tautan" : (p.fileName ?? "Buka tautan")}
                                 </a>
                               ) : (
-                                "Tanpa tautan"
+                                p.berkas ? "Tanpa tautan" : "Tanpa tautan/berkas"
                               )}{" "}
                               •{" "}
                               {new Date(p.submittedAt).toLocaleDateString("id-ID", {
@@ -146,6 +154,17 @@ export default async function GuruTugasPage(props: { searchParams: SearchParams 
                                 <span className="ml-1 font-medium text-coral-300">(terlambat)</span>
                               ) : null}
                             </p>
+                            {p.berkas ? (
+                              <p className="truncate text-xs text-teal-300/80">
+                                <a
+                                  href={`/api/berkas/${p.berkas.id}`}
+                                  className="text-brand-light hover:underline"
+                                >
+                                  Unduh berkas ({p.berkas.nama},{" "}
+                                  {formatUkuranBerkas(p.berkas.ukuran)})
+                                </a>
+                              </p>
+                            ) : null}
                             {p.catatan ? (
                               <p className="truncate text-xs text-teal-300/80">
                                 Catatan siswa: {p.catatan}

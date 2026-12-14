@@ -8,6 +8,12 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireRole, requireSession } from "@/lib/auth";
 import { predikat, ROLES, HARI } from "@/lib/constants";
+import {
+  ambilFileOpsional,
+  BerkasTidakValid,
+  hapusBerkas,
+  simpanBerkas,
+} from "@/lib/berkas";
 
 /* ------------------------------------------------------------------ */
 /*  Helper                                                             */
@@ -810,9 +816,12 @@ export async function submitTugas(formData: FormData) {
     );
   }
   const { tugasId, catatan, link } = parsed.data;
+  const file = ambilFileOpsional(formData);
 
-  if (!catatan && !link) {
-    redirect(`${target}?error=Isi+catatan+atau+sertakan+tautan+pekerjaan`);
+  if (!catatan && !link && !file) {
+    redirect(
+      `${target}?error=${encodeURIComponent("Isi catatan, sertakan tautan pekerjaan, atau unggah berkas")}`,
+    );
   }
 
   const tugas = await prisma.tugas.findUnique({ where: { id: tugasId } });
@@ -823,27 +832,62 @@ export async function submitTugas(formData: FormData) {
   });
   if (!anggota) redirect(`${target}?error=Anda+bukan+anggota+kelas+ini`);
 
-  const fileName = link ? new URL(link).hostname : null;
+  const lama = await prisma.pengumpulan.findUnique({
+    where: { tugasId_siswaId: { tugasId, siswaId: session.userId } },
+    select: { berkasId: true, fileName: true },
+  });
+
+  // File baru menggantikan berkas lama; tanpa file baru berkas lama dipertahankan.
+  let berkasBaru: { id: string; nama: string } | null = null;
+  if (file) {
+    try {
+      berkasBaru = await simpanBerkas(file, session.userId);
+    } catch (e) {
+      if (e instanceof BerkasTidakValid) {
+        redirect(`${target}?error=${encodeURIComponent(e.message)}`);
+      }
+      throw e;
+    }
+  }
+  const berkasId = berkasBaru?.id ?? lama?.berkasId ?? null;
+  const fileName = berkasBaru
+    ? berkasBaru.nama
+    : lama?.berkasId
+      ? lama.fileName
+      : link
+        ? new URL(link).hostname
+        : null;
 
   // Mengumpulkan ulang menghapus nilai & feedback lama agar guru menilai versi terbaru.
-  await prisma.pengumpulan.upsert({
-    where: { tugasId_siswaId: { tugasId, siswaId: session.userId } },
-    create: {
-      tugasId,
-      siswaId: session.userId,
-      catatan: catatan ?? null,
-      fileUrl: link ?? null,
-      fileName,
-    },
-    update: {
-      catatan: catatan ?? null,
-      fileUrl: link ?? null,
-      fileName,
-      submittedAt: new Date(),
-      nilaiTugas: null,
-      feedback: null,
-    },
-  });
+  try {
+    await prisma.pengumpulan.upsert({
+      where: { tugasId_siswaId: { tugasId, siswaId: session.userId } },
+      create: {
+        tugasId,
+        siswaId: session.userId,
+        catatan: catatan ?? null,
+        fileUrl: link ?? null,
+        fileName,
+        berkasId,
+      },
+      update: {
+        catatan: catatan ?? null,
+        fileUrl: link ?? null,
+        fileName,
+        berkasId,
+        submittedAt: new Date(),
+        nilaiTugas: null,
+        feedback: null,
+      },
+    });
+  } catch (e) {
+    // Jangan tinggalkan berkas yatim bila pengumpulan gagal disimpan.
+    if (berkasBaru) await hapusBerkas(berkasBaru.id).catch(() => undefined);
+    throw e;
+  }
+  if (berkasBaru && lama?.berkasId && lama.berkasId !== berkasBaru.id) {
+    await hapusBerkas(lama.berkasId);
+  }
 
   revalidatePath(target);
   revalidatePath("/dashboard/guru/tugas");
@@ -867,6 +911,7 @@ export async function deletePengumpulan(formData: FormData) {
   }
 
   await prisma.pengumpulan.delete({ where: { id } });
+  await hapusBerkas(pengumpulan.berkasId);
   revalidatePath("/dashboard/siswa/tugas");
   revalidatePath("/dashboard/guru/tugas");
   revAll();
