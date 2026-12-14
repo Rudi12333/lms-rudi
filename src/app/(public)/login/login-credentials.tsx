@@ -19,12 +19,16 @@ export default function LoginCredentials({
   password,
   onPasswordChange,
   demo = [],
+  demoJudul = "Akun Demo",
+  demoKeterangan,
 }: {
   email: string;
   onEmailChange: (v: string) => void;
   password: string;
   onPasswordChange: (v: string) => void;
   demo?: { key: string; label: string; email: string }[];
+  demoJudul?: string;
+  demoKeterangan?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +132,7 @@ export default function LoginCredentials({
       {demo.length > 0 ? (
         <div className="hairline-top glass rounded-2xl p-5">
           <p className="mb-3 text-xs font-semibold tracking-wide text-teal-200 uppercase">
-            Akun Demo (password123)
+            {demoJudul}
           </p>
           <div className="grid grid-cols-1 gap-2">
             {demo.map((d) => (
@@ -139,10 +143,15 @@ export default function LoginCredentials({
                 className="flex items-center justify-between rounded-lg border-white/10 bg-white/5 px-3 py-2 text-left text-sm text-teal-100 transition hover:border-brand-light/40 hover:bg-white/10"
               >
                 <span className="font-medium text-white">{d.label}</span>
-                <span className="text-xs text-teal-300/70">{d.email}</span>
+                <span className="text-right text-xs break-all text-teal-300/70">
+                  {d.email}
+                </span>
               </button>
             ))}
           </div>
+          {demoKeterangan ? (
+            <p className="mt-3 text-xs text-teal-300/70">{demoKeterangan}</p>
+          ) : null}
         </div>
       ) : null}
     </>

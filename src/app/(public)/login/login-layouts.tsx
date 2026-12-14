@@ -6,7 +6,16 @@ import LoginCredentials from "./login-credentials";
 import LoginSiswa, { type OpsiKelas } from "./login-siswa";
 import { ROLES, ROLE_LABEL } from "@/lib/constants";
 
-/** Akun demo untuk peran non-siswa. Siswa punya halaman login sendiri. */
+/**
+ * Akun staff asli dari database yang ditampilkan sebagai tombol cepat
+ * di halaman login. Siswa punya halaman login sendiri.
+ */
+export type AkunStaff = { role: string; name: string; email: string };
+
+/**
+ * Cadangan bila database kosong/tidak terhubung, supaya halaman login
+ * tidak pernah crash dan tombol cepat tetap tersedia untuk demonstrasi.
+ */
 const DEMO_PERAN = [
   { role: "ADMIN", email: "admin@lms.sch.id" },
   { role: "GURU", email: "guru@lms.sch.id" },
@@ -30,7 +39,7 @@ function Brand({ sub }: { sub: string }) {
 }
 
 /** Halaman login untuk Admin, Guru, Kepsek, dan Kurikulum. */
-export function LoginStaff() {
+export function LoginStaff({ akun = [] }: { akun?: AkunStaff[] }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -51,11 +60,21 @@ export function LoginStaff() {
           onEmailChange={setEmail}
           password={password}
           onPasswordChange={setPassword}
-          demo={DEMO_PERAN.map((d) => ({
-            key: d.role,
-            label: ROLE_LABEL[d.role as (typeof ROLES)[number]],
-            email: d.email,
-          }))}
+          demo={
+            akun.length > 0
+              ? akun.map((a) => ({
+                  key: a.role,
+                  label: `${ROLE_LABEL[a.role as (typeof ROLES)[number]] ?? a.role} — ${a.name}`,
+                  email: a.email,
+                }))
+              : DEMO_PERAN.map((d) => ({
+                  key: d.role,
+                  label: ROLE_LABEL[d.role as (typeof ROLES)[number]],
+                  email: d.email,
+                }))
+          }
+          demoJudul={akun.length > 0 ? "Akun dari Database" : "Akun Demo"}
+          demoKeterangan="Akun contoh untuk demonstrasi. Klik untuk mengisi email dan password demo."
         />
       </div>
 
