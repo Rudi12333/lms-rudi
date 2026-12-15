@@ -6,6 +6,7 @@ import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
 import { CheckboxUserList, SectionTitle, type UserOpsi } from "@/components/form-user";
 import { pick, type SearchParams } from "@/lib/params";
 import { HARI } from "@/lib/constants";
+import { createKelas } from "@/app/actions";
 import { deleteKelas, setAnggotaKelas, setGuruKelas, updateKelasInfo } from "./actions";
 
 type KelasItem = Prisma.KelasGetPayload<{
@@ -83,8 +84,29 @@ export default async function AdminKelasPage(props: { searchParams: SearchParams
 
       <Flash sukses={pick(params.sukses)} error={pick(params.error)} />
 
+      <Card title="Tambah Kelas">
+        <form action={createKelas} className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Nama Kelas" name="name" placeholder="Contoh: X PPLG 1" />
+          <FormField label="Tingkat" name="tingkat" placeholder="Contoh: X" />
+          <FormField label="Jurusan" name="jurusan" required={false} placeholder="Contoh: PPLG" />
+          <FormField label="Tahun Ajaran" name="tahunAjaran" placeholder="Contoh: 2025/2026" />
+          <FormSelect
+            label="Wali Kelas"
+            name="waliKelasId"
+            required={false}
+            options={[
+              { value: "", label: "Belum ditentukan" },
+              ...guruOptions.map((g) => ({ value: g.id, label: g.name })),
+            ]}
+          />
+          <div className="sm:col-span-2">
+            <SubmitButton label="Simpan Kelas" />
+          </div>
+        </form>
+      </Card>
+
       {kelas.length === 0 ? (
-        <EmptyState message="Belum ada kelas. Buat kelas terlebih dahulu di menu Kurikulum." />
+        <EmptyState message="Belum ada kelas. Buat kelas terlebih dahulu lewat form Tambah Kelas di atas." />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
