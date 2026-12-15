@@ -23,6 +23,8 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Admin Sekolah",
       role: "ADMIN",
+      nomorInduk: "198001012005011001",
+      jenisKelamin: "L",
       phone: "0812-1111-0001",
     },
   });
@@ -33,6 +35,8 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Operator Platform",
       role: "OKUS",
+      nomorInduk: "0000000001",
+      jenisKelamin: "L",
     },
   });
 
@@ -42,6 +46,8 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Drs. Sutomo, M.Pd",
       role: "KEPSEK",
+      nomorInduk: "196505101990031001",
+      jenisKelamin: "L",
       phone: "0812-1111-0002",
     },
   });
@@ -52,6 +58,8 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Hj. Ratna Dewi, S.Pd",
       role: "KURIKULUM",
+      nomorInduk: "197208152000122001",
+      jenisKelamin: "P",
       phone: "0812-1111-0003",
     },
   });
@@ -62,6 +70,8 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Ahmad Syahrudin, S.Pd",
       role: "GURU",
+      nomorInduk: "198503102010011001",
+      jenisKelamin: "L",
       phone: "0812-1111-0004",
     },
   });
@@ -72,17 +82,19 @@ export async function seedDemo(prisma: PrismaClient) {
       password: hash,
       name: "Budi Santoso, S.Pd",
       role: "GURU",
+      nomorInduk: "198707202014021001",
+      jenisKelamin: "L",
     },
   });
 
   const siswa1 = await prisma.user.create({
-    data: { email: "siswa@lms.sch.id", password: hash, name: "Rizky Pratama", role: "SISWA" },
+    data: { email: "siswa@lms.sch.id", password: hash, name: "Rizky Pratama", role: "SISWA", nomorInduk: "0091000001", jenisKelamin: "L" },
   });
   const siswa2 = await prisma.user.create({
-    data: { email: "siti@lms.sch.id", password: hash, name: "Siti Nurhaliza", role: "SISWA" },
+    data: { email: "siti@lms.sch.id", password: hash, name: "Siti Nurhaliza", role: "SISWA", nomorInduk: "0091000002", jenisKelamin: "P" },
   });
   const siswa3 = await prisma.user.create({
-    data: { email: "dimas@lms.sch.id", password: hash, name: "Dimas Anggara", role: "SISWA" },
+    data: { email: "dimas@lms.sch.id", password: hash, name: "Dimas Anggara", role: "SISWA", nomorInduk: "0091000003", jenisKelamin: "L" },
   });
 
   const namaSiswaTambahan = [
@@ -95,12 +107,27 @@ export async function seedDemo(prisma: PrismaClient) {
     "Fitriani", "Galih Prakoso", "Hana Kamila", "Irfan Maulana", "Kevin Pratama",
     "Laila Salsabila", "Miko Aditya", "Nadia Putri", "Oki Firmansyah", "Putri Ayu",
   ];
+  const siswaPerempuan = new Set([
+    "Aisyah Putri", "Citra Lestari", "Eka Wulandari", "Gita Permata",
+    "Intan Maharani", "Kartika Sari", "Maya Indah", "Olivia Rahma",
+    "Qori Amelia", "Rina Safitri", "Tika Handayani", "Vina Oktaviani",
+    "Zahra Aulia", "Bela Safira", "Dewi Lestari",
+    "Fitriani", "Hana Kamila", "Laila Salsabila", "Nadia Putri",
+    "Putri Ayu",
+  ]);
   const siswaTambahan = [];
   for (let i = 0; i < namaSiswaTambahan.length; i++) {
     const n = String(i + 4).padStart(2, "0");
     siswaTambahan.push(
       await prisma.user.create({
-        data: { email: `siswa${n}@lms.sch.id`, name: namaSiswaTambahan[i], password: hash, role: "SISWA" },
+        data: {
+          email: `siswa${n}@lms.sch.id`,
+          name: namaSiswaTambahan[i],
+          password: hash,
+          role: "SISWA",
+          nomorInduk: `00910000${n}`,
+          jenisKelamin: siswaPerempuan.has(namaSiswaTambahan[i]) ? "P" : "L",
+        },
       }),
     );
   }

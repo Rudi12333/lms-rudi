@@ -63,12 +63,19 @@ model PlatformSetting {
 }
 
 model User {
-  id        String   @id @default(cuid()) @map("_id")
-  email     String   @unique
-  password  String
-  name      String
-  role      String   @default("SISWA")
-  phone     String?
+  id           String   @id @default(cuid()) @map("_id")
+  email        String   @unique
+  password     String
+  name         String
+  role         String   @default("SISWA")
+  // NISN (siswa) / NIP (guru & staff): identitas unik pengguna.
+  // Sengaja BUKAN @unique: unique index MongoDB gagal dibangun bila banyak
+  // dokumen lama bernilai null (duplicate key null, seperti kasus berkasId).
+  // Keunikan ditegakkan validasi server di semua jalur buat/edit/import,
+  // dan user lama di-backfill scripts/ensure-demo.ts saat build.
+  nomorInduk   String?
+  jenisKelamin String? // "L" (laki-laki) | "P" (perempuan)
+  phone        String?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -89,6 +96,8 @@ model User {
   berkasDimiliki   Berkas[]  @relation("BerkasPemilik")
   absensiSiswa     Absensi[] @relation("AbsensiSiswa")
   absensiDicatat   Absensi[] @relation("AbsensiPencatat")
+
+  @@index([nomorInduk])
 }
 
 model Kelas {

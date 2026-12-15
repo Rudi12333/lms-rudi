@@ -1,6 +1,7 @@
 ﻿import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROLE_LABEL } from "@/lib/constants";
+import { labelJenisKelamin, labelNomorInduk } from "@/lib/identitas";
 import { Card } from "@/components/ui";
 import { Flash, SubmitButton } from "@/components/form";
 import { changePassword } from "@/app/actions";
@@ -40,6 +41,16 @@ export default async function ProfilPage(props: { searchParams: SearchParams }) 
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-teal-300/70">Peran</dt>
             <dd className="mt-1 text-teal-100">{ROLE_LABEL[session.role]}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium uppercase tracking-wide text-teal-300/70">
+              {labelNomorInduk(session.role)}
+            </dt>
+            <dd className="mt-1 text-teal-100">{user?.nomorInduk ?? "-"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium uppercase tracking-wide text-teal-300/70">Jenis Kelamin</dt>
+            <dd className="mt-1 text-teal-100">{labelJenisKelamin(user?.jenisKelamin)}</dd>
           </div>
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-teal-300/70">Kelas</dt>

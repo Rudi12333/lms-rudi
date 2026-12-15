@@ -4,6 +4,12 @@ import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import {
+  labelNomorInduk,
+  normalisasiJenisKelamin,
+  normalisasiNomorInduk,
+  nomorIndukValid,
+} from "@/lib/identitas";
 
 /* ------------------------------------------------------------------ */
 /*  Tipe laporan (dikembalikan ke client lewat useActionState)         */
@@ -159,7 +165,7 @@ function parseCsv(teksMentah: string): BarisCsv[] {
 /*  Header                                                             */
 /* ------------------------------------------------------------------ */
 
-type Kolom = "nama" | "email" | "password" | "role" | "kelas";
+type Kolom = "nama" | "email" | "password" | "role" | "kelas" | "nomorInduk" | "jenisKelamin";
 
 const ALIAS_KOLOM: Record<string, Kolom> = {
   nama: "nama",
@@ -170,9 +176,16 @@ const ALIAS_KOLOM: Record<string, Kolom> = {
   peran: "role",
   kelas: "kelas",
   class: "kelas",
+  nisn: "nomorInduk",
+  nip: "nomorInduk",
+  nomor_induk: "nomorInduk",
+  nomorinduk: "nomorInduk",
+  jenis_kelamin: "jenisKelamin",
+  jeniskelamin: "jenisKelamin",
+  gender: "jenisKelamin",
 };
 
-const KOLOM_WAJIB: Kolom[] = ["nama", "email", "password", "role"];
+const KOLOM_WAJIB: Kolom[] = ["nama", "email", "password", "role", "nomorInduk", "jenisKelamin"];
 
 /* ------------------------------------------------------------------ */
 /*  Server action import                                               */
@@ -237,7 +250,7 @@ export async function importPenggunaCsv(
     return stateError(
       `Header tidak valid: kolom wajib ${kolomHilang
         .map((k) => `"${k}"`)
-        .join(", ")} tidak ditemukan. Baris pertama harus berisi header: nama,email,password,role,kelas`,
+        .join(", ")} tidak ditemukan. Baris pertama harus berisi header: nama,email,password,role,nisn,jenis_kelamin,kelas`,
       namaFile,
     );
   }
@@ -265,14 +278,25 @@ export async function importPenggunaCsv(
   const semuaEmail = barisData
     .map((b) => ambil(b, "email").toLowerCase())
     .filter((e) => EMAIL_RE.test(e));
+  const semuaNomor = barisData
+    .map((b) => normalisasiNomorInduk(ambil(b, "nomorInduk")))
+    .filter((n) => nomorIndukValid(n));
   const [penggunaAda, semuaKelas] = await Promise.all([
     prisma.user.findMany({
-      where: { email: { in: [...new Set(semuaEmail)] } },
-      select: { email: true },
+      where: {
+        OR: [
+          { email: { in: [...new Set(semuaEmail)] } },
+          { nomorInduk: { in: [...new Set(semuaNomor)] } },
+        ],
+      },
+      select: { email: true, nomorInduk: true },
     }),
     prisma.kelas.findMany({ select: { id: true, name: true } }),
   ]);
   const emailTerdaftar = new Set(penggunaAda.map((u) => u.email.toLowerCase()));
+  const nomorTerdaftar = new Set(
+    penggunaAda.map((u) => u.nomorInduk).filter((n): n is string => !!n),
+  );
 
   const kelasPersis = new Map(semuaKelas.map((k) => [k.name, k]));
   const kelasKecil = new Map<string, { id: string; name: string }[]>();
@@ -292,6 +316,7 @@ export async function importPenggunaCsv(
   const sukses: ImportBarisBerhasil[] = [];
   const masalah: ImportBarisBermasalah[] = [];
   const emailDiFile = new Map<string, number>(); // email -> baris pertama yang valid
+  const nomorDiFile = new Map<string, number>(); // nomorInduk -> baris pertama
 
   for (const baris of barisData) {
     const nama = ambil(baris, "nama");
@@ -299,6 +324,8 @@ export async function importPenggunaCsv(
     const password = ambil(baris, "password");
     const role = ambil(baris, "role").toUpperCase();
     const namaKelas = ambil(baris, "kelas");
+    const nomorInduk = normalisasiNomorInduk(ambil(baris, "nomorInduk"));
+    const jenisKelamin = normalisasiJenisKelamin(ambil(baris, "jenisKelamin"));
     const identitas = email || nama || "(tanpa nama/email)";
 
     const gagal = (alasan: string) =>
@@ -329,6 +356,17 @@ export async function importPenggunaCsv(
       continue;
     }
 
+    if (!nomorIndukValid(nomorInduk)) {
+      gagal(
+        `${labelNomorInduk(role)} wajib diisi (4-20 karakter huruf/angka, kolom nisn/nip).`,
+      );
+      continue;
+    }
+    if (!jenisKelamin) {
+      gagal("Jenis kelamin wajib diisi L/P atau Laki-laki/Perempuan.");
+      continue;
+    }
+
     // Kelas hanya dipakai untuk SISWA; role lain kolomnya diabaikan.
     let kelas: { id: string; name: string } | undefined;
     if (role === "SISWA" && namaKelas) {
@@ -350,7 +388,21 @@ export async function importPenggunaCsv(
       dilewati(`Email duplikat dengan baris ${barisPertama} di file ini.`);
       continue;
     }
+    if (nomorTerdaftar.has(nomorInduk)) {
+      dilewati(
+        `${labelNomorInduk(role)} ${nomorInduk} sudah terdaftar, data lama tidak ditimpa.`,
+      );
+      continue;
+    }
+    const barisNomor = nomorDiFile.get(nomorInduk);
+    if (barisNomor !== undefined) {
+      dilewati(
+        `${labelNomorInduk(role)} duplikat dengan baris ${barisNomor} di file ini.`,
+      );
+      continue;
+    }
     emailDiFile.set(email, baris.nomor);
+    nomorDiFile.set(nomorInduk, baris.nomor);
 
     let userId: string | undefined;
     try {
@@ -358,6 +410,8 @@ export async function importPenggunaCsv(
         data: {
           name: nama,
           email,
+          nomorInduk,
+          jenisKelamin,
           password: await bcrypt.hash(password, 10),
           role,
         },

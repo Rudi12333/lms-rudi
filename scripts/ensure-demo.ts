@@ -61,6 +61,45 @@ async function main() {
       console.log("[ensure-demo] User OKUS demo dibuat (okus@lms.sch.id).");
     }
 
+    // Backfill nomor induk (NISN/NIP) user lama yang masih kosong, agar
+    // setiap pengguna punya identitas unik. Deterministik per role +
+    // urutan createdAt, dan melompat bila nomor sudah dipakai. Jenis
+    // kelamin lama sengaja TIDAK ditebak dari nama: dibiarkan kosong
+    // sampai admin mengisinya lewat form Edit NISN/NIP; user baru wajib
+    // mengisinya di form/import.
+    const semuaUser = await prisma.user.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { id: true, role: true, nomorInduk: true },
+    });
+    const nomorDipakai = new Set(
+      semuaUser
+        .map((u: { nomorInduk: string | null }) => u.nomorInduk)
+        .filter((n: string | null): n is string => !!n),
+    );
+    let dibackfill = 0;
+    const penghitung: Record<string, number> = {};
+    for (const u of semuaUser) {
+      if (u.nomorInduk) continue;
+      const prefix =
+        u.role === "SISWA" ? "009" : u.role === "OKUS" ? "000" : "198";
+      let nomor = "";
+      do {
+        penghitung[prefix] = (penghitung[prefix] ?? 0) + 1;
+        nomor = prefix + String(penghitung[prefix]).padStart(7, "0");
+      } while (nomorDipakai.has(nomor));
+      nomorDipakai.add(nomor);
+      await prisma.user.update({
+        where: { id: u.id },
+        data: { nomorInduk: nomor },
+      });
+      dibackfill++;
+    }
+    console.log(
+      dibackfill > 0
+        ? `[ensure-demo] Nomor induk ${dibackfill} user lama di-backfill.`
+        : "[ensure-demo] Semua user sudah punya nomor induk; dilewati.",
+    );
+
     // Guru acuan: guru@lms.sch.id bila ada, selain itu guru tertua;
     // guru kedua adalah guru lain tertua (fallback guru pertama).
     const daftarGuru = await prisma.user.findMany({

@@ -2,7 +2,8 @@
 import { prisma } from "@/lib/prisma";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { Flash, FormField, FormSelect, SubmitButton } from "@/components/form";
-import { createUser, toggleUserStatus, deleteUser } from "@/app/actions";
+import { createUser, toggleUserStatus, deleteUser, updateUserIdentitas } from "@/app/actions";
+import { labelJenisKelamin, labelNomorInduk } from "@/lib/identitas";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/constants";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -39,6 +40,15 @@ export default async function PenggunaPage(props: { searchParams: SearchParams }
               label: ROLE_LABEL[r],
             }))}
           />
+          <FormField label="NISN / NIP" name="nomorInduk" placeholder="NISN siswa atau NIP guru/staff" />
+          <FormSelect
+            label="Jenis Kelamin"
+            name="jenisKelamin"
+            options={[
+              { value: "L", label: "Laki-laki" },
+              { value: "P", label: "Perempuan" },
+            ]}
+          />
           <div className="sm:col-span-2">
             <SubmitButton label="Simpan Pengguna" />
           </div>
@@ -55,6 +65,8 @@ export default async function PenggunaPage(props: { searchParams: SearchParams }
                 <tr className="border-b border-white/10 text-left text-xs text-teal-300/80">
                   <th className="py-2 pr-3">Nama</th>
                   <th className="py-2 pr-3">Email</th>
+                  <th className="py-2 pr-3">NISN/NIP</th>
+                  <th className="py-2 pr-3">Jenis Kelamin</th>
                   <th className="py-2 pr-3">Role</th>
                   <th className="py-2 pr-3">Status</th>
                   <th className="py-2 text-right">Aksi</th>
@@ -65,6 +77,12 @@ export default async function PenggunaPage(props: { searchParams: SearchParams }
                   <tr key={u.id}>
                     <td className="py-2 pr-3 font-medium text-white">{u.name}</td>
                     <td className="py-2 pr-3 text-teal-200">{u.email}</td>
+                    <td className="py-2 pr-3 font-mono text-xs text-teal-200">
+                      {u.nomorInduk ?? "-"}
+                    </td>
+                    <td className="py-2 pr-3 text-teal-200">
+                      {labelJenisKelamin(u.jenisKelamin)}
+                    </td>
                     <td className="py-2 pr-3">
                       <Badge tone={u.role === "SISWA" ? "slate" : "blue"}>
                         {ROLE_LABEL[u.role as Role] ?? u.role}
@@ -76,7 +94,49 @@ export default async function PenggunaPage(props: { searchParams: SearchParams }
                       </Badge>
                     </td>
                     <td className="py-2">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <details className="text-left">
+                          <summary className="cursor-pointer rounded-md border border-white/15 px-2.5 py-1 text-xs text-teal-200 hover:bg-white/5">
+                            Edit NISN/NIP
+                          </summary>
+                          <form
+                            action={updateUserIdentitas}
+                            className="mt-2 grid w-56 gap-2 rounded-lg border border-white/10 p-3"
+                          >
+                            <input type="hidden" name="id" value={u.id} />
+                            <label className="text-xs text-teal-300/80">
+                              {labelNomorInduk(u.role)}
+                              <input
+                                name="nomorInduk"
+                                required
+                                defaultValue={u.nomorInduk ?? ""}
+                                placeholder={labelNomorInduk(u.role)}
+                                className="mt-1 w-full rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white outline-none"
+                              />
+                            </label>
+                            <label className="text-xs text-teal-300/80">
+                              Jenis Kelamin
+                              <select
+                                name="jenisKelamin"
+                                required
+                                defaultValue={u.jenisKelamin ?? ""}
+                                className="mt-1 w-full rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white outline-none"
+                              >
+                                <option value="" disabled>
+                                  -- Pilih --
+                                </option>
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                              </select>
+                            </label>
+                            <button
+                              type="submit"
+                              className="rounded-md bg-teal-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-500"
+                            >
+                              Simpan Identitas
+                            </button>
+                          </form>
+                        </details>
                         <form action={toggleUserStatus}>
                           <input type="hidden" name="id" value={u.id} />
                           <button

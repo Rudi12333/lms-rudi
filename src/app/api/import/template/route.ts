@@ -16,10 +16,10 @@ export async function GET() {
   }
 
   const baris = [
-    "nama,email,password,role,kelas",
-    "Budi Santoso,budi.santoso@sekolah.id,password-budi,GURU,",
-    "Siti Rahma,siti.rahma@sekolah.id,password-siti,SISWA,X RPL 1",
-    "Andi Wijaya,andi.wijaya@sekolah.id,password-andi,SISWA,",
+    "nama,email,password,role,nisn,jenis_kelamin,kelas",
+    "Budi Santoso,budi.santoso@sekolah.id,password-budi,GURU,198501012010011001,L,",
+    "Siti Rahma,siti.rahma@sekolah.id,password-siti,SISWA,0091234567,P,X RPL 1",
+    "Andi Wijaya,andi.wijaya@sekolah.id,password-andi,SISWA,0091234568,L,",
   ];
 
   // BOM agar Excel membaca UTF-8 dengan benar; parser import mengabaikannya.

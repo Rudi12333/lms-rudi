@@ -14,6 +14,12 @@ import {
   hapusBerkas,
   simpanBerkas,
 } from "@/lib/berkas";
+import {
+  labelNomorInduk,
+  normalisasiJenisKelamin,
+  normalisasiNomorInduk,
+  nomorIndukValid,
+} from "@/lib/identitas";
 
 /* ------------------------------------------------------------------ */
 /*  Helper                                                             */
@@ -58,6 +64,14 @@ function revAll() {
 const userSchema = z.object({
   name: z.string().min(3, "Nama minimal 3 karakter"),
   email: z.string().email("Format email tidak valid"),
+  nomorInduk: z
+    .string()
+    .transform(normalisasiNomorInduk)
+    .refine(nomorIndukValid, "NISN/NIP wajib diisi (4-20 karakter huruf/angka)"),
+  jenisKelamin: z
+    .string()
+    .transform((v) => normalisasiJenisKelamin(v) ?? "")
+    .refine((v) => v === "L" || v === "P", "Jenis kelamin wajib dipilih"),
   password: z.string().min(6, "Password minimal 6 karakter"),
   role: z.enum(ROLES, { message: "Role tidak valid" }),
 });
@@ -68,6 +82,8 @@ export async function createUser(formData: FormData) {
   const parsed = userSchema.safeParse({
     name: str(formData, "name"),
     email: str(formData, "email").toLowerCase(),
+    nomorInduk: str(formData, "nomorInduk"),
+    jenisKelamin: str(formData, "jenisKelamin"),
     password: str(formData, "password"),
     role: str(formData, "role"),
   });
@@ -85,11 +101,22 @@ export async function createUser(formData: FormData) {
   if (existing) {
     redirect("/dashboard/admin/pengguna?error=Email+sudah+terdaftar");
   }
+  const nomorDipakai = await prisma.user.findFirst({
+    where: { nomorInduk: data.nomorInduk },
+    select: { id: true },
+  });
+  if (nomorDipakai) {
+    redirect(
+      `/dashboard/admin/pengguna?error=${encodeURIComponent(`${labelNomorInduk(data.role)} ${data.nomorInduk} sudah dipakai pengguna lain`)}`,
+    );
+  }
 
   await prisma.user.create({
     data: {
       name: data.name,
       email: data.email,
+      nomorInduk: data.nomorInduk,
+      jenisKelamin: data.jenisKelamin,
       password: await bcrypt.hash(data.password, 10),
       role: data.role,
     },
@@ -98,6 +125,46 @@ export async function createUser(formData: FormData) {
   revalidatePath("/dashboard/admin/pengguna");
   revAll();
   redirect("/dashboard/admin/pengguna?sukses=Pengguna+ditambahkan");
+}
+
+/** Ubah NISN/NIP + jenis kelamin pengguna (Admin). Unik kecuali milik sendiri. */
+export async function updateUserIdentitas(formData: FormData) {
+  await requireRole("ADMIN");
+  const id = str(formData, "id");
+  const nomorInduk = normalisasiNomorInduk(str(formData, "nomorInduk"));
+  const jenisKelamin = normalisasiJenisKelamin(str(formData, "jenisKelamin"));
+  if (!id) redirect("/dashboard/admin/pengguna");
+  if (!nomorIndukValid(nomorInduk)) {
+    redirect(
+      `/dashboard/admin/pengguna?error=${encodeURIComponent("NISN/NIP wajib diisi (4-20 karakter huruf/angka)")}`,
+    );
+  }
+  if (!jenisKelamin) {
+    redirect(
+      `/dashboard/admin/pengguna?error=${encodeURIComponent("Jenis kelamin wajib dipilih")}`,
+    );
+  }
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  });
+  if (!user) redirect("/dashboard/admin/pengguna?error=User+tidak+ditemukan");
+  const nomorDipakai = await prisma.user.findFirst({
+    where: { nomorInduk, id: { not: id } },
+    select: { id: true },
+  });
+  if (nomorDipakai) {
+    redirect(
+      `/dashboard/admin/pengguna?error=${encodeURIComponent(`${labelNomorInduk(user.role)} ${nomorInduk} sudah dipakai pengguna lain`)}`,
+    );
+  }
+  await prisma.user.update({
+    where: { id },
+    data: { nomorInduk, jenisKelamin },
+  });
+  revalidatePath("/dashboard/admin/pengguna");
+  revAll();
+  redirect("/dashboard/admin/pengguna?sukses=Identitas+pengguna+diperbarui");
 }
 
 export async function toggleUserStatus(formData: FormData) {

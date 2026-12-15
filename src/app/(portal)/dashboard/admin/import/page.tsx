@@ -4,10 +4,10 @@ import { Badge, Card } from "@/components/ui";
 import { ImportForm } from "./import-form";
 
 const CONTOH_CSV = [
-  "nama,email,password,role,kelas",
-  "Budi Santoso,budi.santoso@sekolah.id,password-budi,GURU,",
-  "Siti Rahma,siti.rahma@sekolah.id,password-siti,SISWA,X RPL 1",
-  "Andi Wijaya,andi.wijaya@sekolah.id,password-andi,SISWA,",
+  "nama,email,password,role,nisn,jenis_kelamin,kelas",
+  "Budi Santoso,budi.santoso@sekolah.id,password-budi,GURU,198501012010011001,L,",
+  "Siti Rahma,siti.rahma@sekolah.id,password-siti,SISWA,0091234567,P,X RPL 1",
+  "Andi Wijaya,andi.wijaya@sekolah.id,password-andi,SISWA,0091234568,L,",
 ].join("\n");
 
 export default async function ImportCsvPage() {
@@ -38,8 +38,11 @@ export default async function ImportCsvPage() {
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
               Kolom wajib: <code>nama</code>, <code>email</code>,{" "}
-              <code>password</code>, <code>role</code>. Kolom <code>kelas</code>{" "}
-              opsional.
+              <code>password</code>, <code>role</code>, <code>nisn</code>{" "}
+              (atau <code>nip</code> untuk guru/staff), dan{" "}
+              <code>jenis_kelamin</code> (L/P). Kolom <code>kelas</code>{" "}
+              opsional. NISN/NIP harus unik, tidak boleh sama dengan pengguna
+              lain.
             </li>
             <li>
               Nama minimal 3 karakter, password minimal 6 karakter dan akan
@@ -56,8 +59,9 @@ export default async function ImportCsvPage() {
               boleh dikosongkan bila belum masuk kelas.
             </li>
             <li>
-              Email yang sudah terdaftar atau duplikat di dalam file akan
-              dilewati dan tidak menimpa data lama. Baris lain tetap diproses.
+              Email atau NISN/NIP yang sudah terdaftar atau duplikat di
+              dalam file akan dilewati dan tidak menimpa data lama. Baris
+              lain tetap diproses.
             </li>
             <li>Maksimal 1 MB dan 500 baris data per import.</li>
           </ul>
